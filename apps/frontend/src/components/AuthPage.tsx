@@ -22,6 +22,7 @@ import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 import { HospitalAutocomplete } from './HospitalAutocomplete';
 import { validateStrongPassword } from '../utils/passwordValidator';
 import { validatePhoneNumber } from '../utils/phoneValidator';
+import { SHOW_SANDBOX_UI } from '../utils/sandboxUi';
 
 interface AuthPageProps {
   onLoginSuccess: (user: User, token: string) => void;
@@ -666,7 +667,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                 )}
               </div>
 
-              {/* Subtle Demo Logins */}
+              {/* Subtle Demo Logins — dev/sandbox builds only */}
+              {SHOW_SANDBOX_UI && (<>
               <div
                 style={{
                   marginTop: '24px',
@@ -730,6 +732,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                   </button>
                 </div>
               </div>
+              </>)}
             </form>
           </div>
         </div>

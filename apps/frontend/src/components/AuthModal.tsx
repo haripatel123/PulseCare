@@ -6,6 +6,7 @@ import { WaveInput } from './WaveInput';
 import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 import { validateStrongPassword } from '../utils/passwordValidator';
 import { validatePhoneNumber } from '../utils/phoneValidator';
+import { SHOW_SANDBOX_UI } from '../utils/sandboxUi';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -240,7 +241,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
           </button>
         </div>
 
-        {/* 1-Click Demo Login */}
+        {/* 1-Click Demo Login — dev/sandbox builds only */}
+        {SHOW_SANDBOX_UI && (
         <div style={{
           marginTop: '24px',
           paddingTop: '20px',
@@ -289,6 +291,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, onLoginSu
             </button>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

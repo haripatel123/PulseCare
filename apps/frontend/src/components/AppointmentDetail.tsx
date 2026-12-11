@@ -82,7 +82,7 @@ export const AppointmentDetail: React.FC = () => {
     try {
       setBusyActionId(`order-${rx.id}`);
       await addPrescriptionToCart(rx);
-      navigate('/pharmacy/cart');
+      navigate('/cart');
     } catch {
       alert('Could not add medicines to cart.');
     } finally {

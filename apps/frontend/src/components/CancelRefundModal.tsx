@@ -11,6 +11,7 @@ import {
   Check,
   FlaskConical,
 } from 'lucide-react';
+import { SHOW_SANDBOX_UI } from '../utils/sandboxUi';
 import {
   paymentsApi,
   type RefundPreviewResponse,
@@ -420,7 +421,8 @@ export const CancelRefundModal: React.FC<CancelRefundModalProps> = ({
                     </div>
                   </div>
 
-                  {/* 🧪 Test Mode Simulation Switcher */}
+                  {/* Test Mode Simulation Switcher — dev/sandbox builds only */}
+                  {SHOW_SANDBOX_UI && (
                   <div
                     style={{
                       backgroundColor: '#f0f9ff',
@@ -442,15 +444,15 @@ export const CancelRefundModal: React.FC<CancelRefundModalProps> = ({
                       }}
                     >
                       <FlaskConical size={14} />
-                      🧪 Test Mode: Simulate Cancellation Windows
+                      Test Mode: Simulate Cancellation Windows
                     </div>
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                       {[
                         { label: 'Real Slot Time', hours: undefined },
-                        { label: '1 Day Before (>24h → 100%)', hours: 30 },
-                        { label: '18h Before (12-24h → 50%)', hours: 18 },
-                        { label: '8h Before (6-12h → 25%)', hours: 8 },
-                        { label: '2h Before (<6h → 0%)', hours: 2 },
+                        { label: '1 Day Before (>24h to 100%)', hours: 30 },
+                        { label: '18h Before (12-24h to 50%)', hours: 18 },
+                        { label: '8h Before (6-12h to 25%)', hours: 8 },
+                        { label: '2h Before (<6h to 0%)', hours: 2 },
                       ].map((item, idx) => {
                         const isSelected = simulatedHours === item.hours;
                         return (
@@ -476,6 +478,7 @@ export const CancelRefundModal: React.FC<CancelRefundModalProps> = ({
                       })}
                     </div>
                   </div>
+                  )}
 
                   {/* Visual Policy Meter (4 Tiers) */}
                   <div style={{ marginBottom: '18px' }}>

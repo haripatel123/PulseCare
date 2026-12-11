@@ -1292,7 +1292,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0b3f3a' }}>
                     <span>Specialist Consultation ({specialty})</span>
-                    <span style={{ fontWeight: 600 }}>₹500.00</span>
+                    <span style={{ fontWeight: 600 }}>₹{amountRupees}</span>
                   </div>
 
                   {appliedCoupon && (

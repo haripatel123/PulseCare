@@ -227,19 +227,19 @@ Interactive API specs are available at `http://localhost:8080/swagger-ui.html` (
 ### Prerequisites
 - **Docker & Docker Compose**
 - **JDK 21** (`java -version`)
-- **Node.js 20+** and **npm** (`node -v`) — required for Vite 8
-- **Python 3.11+** (`python3 --version` or `py --version`)
+- **Node.js 20+** & **npm** (`node -v`) *(required by Vite 8 / Rolldown)*
+- **Python 3.11+** (`python3 --version`)
 
 ### Option A: Docker Compose Full Stack (Recommended)
 ```bash
 docker compose -f docker/docker-compose.yml --profile full up -d --build
 ```
 
-### Option B: Manual Service-by-Service Setup
+### Option C — Manual service-by-service setup
 
 1. **Start PostgreSQL (`:5434`) & Redis (`:6379`):**
    ```bash
-   docker compose -f docker/docker-compose.yml up -d postgres redis
+   docker compose up -d postgres redis
    ```
 2. **Start the AI Service (`:8001`):**
    ```bash
@@ -259,11 +259,6 @@ docker compose -f docker/docker-compose.yml --profile full up -d --build
    npm install
    npm run dev
    ```
-
-Once running:
-- 🌐 **Frontend:** `http://localhost:5173`
-- ⚙️ **Backend Swagger UI:** `http://localhost:8080/swagger-ui.html`
-- 🤖 **AI Service Docs:** `http://localhost:8001/docs`
 
 ---
 
@@ -322,3 +317,43 @@ Full software engineering deliverables, architecture diagrams, and verification 
 - **Branches:** `feat/<area>-<desc>`, `fix/<area>-<desc>`
 - **Commits:** Conventional Commits (e.g., `feat(auth): add Email OTP and Instant Reset flows`)
 - **Pull Requests:** Ensure all CI checks (`Backend`, `Frontend`, `AI service`) pass before merging.
+
+---
+
+## 🚀 Deployment
+
+PulseCare is a three-tier app (frontend · backend · ai-service) backed by Postgres + Redis. The combination of hosts below runs the whole stack on **permanent free tiers**:
+
+| Tier | Recommended host | Why |
+| :--- | :--- | :--- |
+| **Frontend** (static SPA) | [Vercel](https://vercel.com/) or [Netlify](https://www.netlify.com/) | Permanent free, global CDN, instant preview deployments. |
+| **Backend** (Spring Boot) | [Fly.io](https://fly.io/) or [Koyeb](https://www.koyeb.com/) | Permanent free container with ≥256 MB RAM, no cold-sleep on Koyeb nano. |
+| **Postgres** | [Neon](https://neon.tech/) | Permanent free 0.5 GB, serverless, supports Flyway. |
+| **Redis** | [Upstash](https://upstash.com/) | Permanent free 10 000 commands/day, REST + serverless. |
+| **AI service** (FastAPI) | Same backend host, or [Render](https://render.com/) free web service | Deterministic fallback keeps it optional. |
+
+Before deploying, set these environment variables on the backend host:
+
+```
+DB_URL=jdbc:postgresql://<neon-endpoint>/<db>?sslmode=require
+DB_USERNAME=...
+DB_PASSWORD=...
+REDIS_URL=rediss://default:<token>@<upstash-endpoint>:6379
+JWT_SECRET=<64+ random chars>
+RAZORPAY_KEY_ID=...
+RAZORPAY_KEY_SECRET=...
+AI_SERVICE_URL=https://<ai-service-host>
+```
+
+And on the frontend host:
+
+```
+VITE_API_URL=https://<backend-host>
+VITE_ENABLE_SANDBOX_UI=false        # keep false in production
+```
+
+---
+
+## 👤 Author
+
+Forked, polished, and extended by **Hari Patel** ([@haripatel123](https://github.com/haripatel123)) as the ongoing post-course iteration of the IT314 group project. Original coursework delivered by **DA-IICT Group 6** — see [docs/contribution/contribution.md](docs/contribution/contribution.md) for the per-member breakdown.

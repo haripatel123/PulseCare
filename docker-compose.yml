@@ -1,0 +1,104 @@
+# -----------------------------------------------------------------------------
+# PulseCare — one-command local stack
+#
+#   docker compose up -d --build
+#
+# Spins up Postgres, Redis, the Spring Boot backend, the FastAPI ai-service,
+# and the React frontend (nginx-served production build) on:
+#
+#   Frontend   http://localhost:8081
+#   Backend    http://localhost:8080  (Swagger UI at /swagger-ui.html)
+#   AI service http://localhost:8001
+#   Postgres   localhost:5432
+#   Redis      localhost:6379
+#
+# Hot-reload workflow and MinIO/Kafka toggles live in docker/docker-compose.yml.
+# -----------------------------------------------------------------------------
+
+name: pulsecare
+
+services:
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: pulsecare-postgres
+    environment:
+      POSTGRES_DB: healthcare
+      POSTGRES_USER: healthcare
+      POSTGRES_PASSWORD: healthcare
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U healthcare -d healthcare"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: pulsecare-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  backend:
+    build:
+      context: ./apps/backend
+      dockerfile: Dockerfile
+    container_name: pulsecare-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_URL: jdbc:postgresql://postgres:5432/healthcare
+      DB_USERNAME: healthcare
+      DB_PASSWORD: healthcare
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      AI_SERVICE_URL: http://ai-service:8001
+      SERVER_PORT: "8080"
+      JWT_SECRET: ${JWT_SECRET:-change-me-for-production-change-me-for-production}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-rzp_test_placeholder}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-placeholder_secret}
+      KAFKA_ENABLED: "false"
+    ports:
+      - "8080:8080"
+
+  ai-service:
+    build:
+      context: ./apps/ai-service
+      dockerfile: Dockerfile
+    container_name: pulsecare-ai-service
+    environment:
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-anthropic/claude-3.5-sonnet}
+    ports:
+      - "8001:8001"
+
+  frontend:
+    build:
+      context: ./apps/frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: http://localhost:8080
+        VITE_ENABLE_SANDBOX_UI: "true"
+    container_name: pulsecare-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8081:80"
+
+volumes:
+  postgres_data:
+  redis_data:

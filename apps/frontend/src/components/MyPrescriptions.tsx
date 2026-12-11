@@ -167,7 +167,7 @@ export const MyPrescriptions: React.FC = () => {
     setCartAdding(null);
 
     // Navigate to cart even if some items failed — patient can manually add missing ones
-    navigate('/pharmacy/cart');
+    navigate('/cart');
   };
 
   // ---------------------------------------------------------------------------

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { getDoctorInitials } from '../utils/doctorInitials';
+import { SHOW_SANDBOX_UI } from '../utils/sandboxUi';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   MapPin,
@@ -466,22 +467,27 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
     attachments, patientPhone,
   ]);
 
+  const currentDoctor = doctors.find(d => d.id === selectedDoctorId) || null;
+  const baseFeePaise = currentDoctor?.consultationFee != null
+    ? Math.round(Number(currentDoctor.consultationFee) * 100)
+    : 50000;
+
   const calculatePayablePaise = (coupon: DiscountCoupon | null): { payablePaise: number; discountPaise: number } => {
-    if (!coupon) return { payablePaise: 50000, discountPaise: 0 };
+    if (!coupon) return { payablePaise: baseFeePaise, discountPaise: 0 };
     if (coupon.type === 'PERCENT') {
-      if (coupon.value >= 100) return { payablePaise: 0, discountPaise: 50000 };
-      const discount = Math.round(50000 * (coupon.value / 100));
-      return { payablePaise: Math.max(100, 50000 - discount), discountPaise: discount };
+      if (coupon.value >= 100) return { payablePaise: 0, discountPaise: baseFeePaise };
+      const discount = Math.round(baseFeePaise * (coupon.value / 100));
+      return { payablePaise: Math.max(100, baseFeePaise - discount), discountPaise: discount };
     }
     if (coupon.type === 'FLAT') {
       const discount = coupon.value * 100;
-      return { payablePaise: Math.max(100, 50000 - discount), discountPaise: discount };
+      return { payablePaise: Math.max(100, baseFeePaise - discount), discountPaise: discount };
     }
     if (coupon.type === 'FIXED') {
       const payable = coupon.value * 100;
-      return { payablePaise: payable, discountPaise: Math.max(0, 50000 - payable) };
+      return { payablePaise: payable, discountPaise: Math.max(0, baseFeePaise - payable) };
     }
-    return { payablePaise: 50000, discountPaise: 0 };
+    return { payablePaise: baseFeePaise, discountPaise: 0 };
   };
 
   const { payablePaise, discountPaise } = calculatePayablePaise(appliedCoupon);
@@ -1640,7 +1646,7 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
             <div style={{ marginTop: 20, padding: 18, borderRadius: 14, background: '#f8faf9', border: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
                 <span style={{ font: `600 13px ${FONT}`, color: 'var(--ink)' }}>Consultation Fee</span>
-                <span style={{ font: `700 15px ${FONT}`, color: 'var(--ink)' }}>₹500.00</span>
+                <span style={{ font: `700 15px ${FONT}`, color: 'var(--ink)' }}>₹{(baseFeePaise / 100).toFixed(2)}</span>
               </div>
 
               {/* Coupon Row */}
@@ -1749,27 +1755,24 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
               <button type="button" onClick={() => setStep(2)} style={btnGhost}><ArrowLeft size={15} /> Back</button>
 
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                {/*
-                  * Instant Pass — Dev/Test only.
-                  * Skips the Razorpay modal and books with a simulated payment ID.
-                  * This is intentionally visible in dev so testers can bypass the gateway.
-                  * In a production build this button should be hidden or removed.
-                  */}
-                <button
-                  type="button"
-                  onClick={handleTestBooking}
-                  disabled={booking || !selectedDoctorId || !selectedSlotId}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 18px',
-                    borderRadius: 12, border: '1.5px dashed rgba(15, 23, 42, 0.24)', color: '#0b3f3a', background: '#f8fafc',
-                    font: `600 13px ${FONT}`, cursor: (booking || !selectedSlotId) ? 'not-allowed' : 'pointer', minHeight: 46,
-                    opacity: (booking || !selectedSlotId) ? 0.6 : 1,
-                  }}
-                  title="Dev/Test: Bypass Razorpay and book immediately with a simulated payment ID"
-                >
-                  {booking ? <Loader2 size={15} className="animate-spin" /> : <Zap size={15} color="#0f766e" />}
-                  <span>Instant Pass (Dev/Test)</span>
-                </button>
+                {/* Instant Pass — dev/sandbox builds only */}
+                {SHOW_SANDBOX_UI && (
+                  <button
+                    type="button"
+                    onClick={handleTestBooking}
+                    disabled={booking || !selectedDoctorId || !selectedSlotId}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 8, padding: '12px 18px',
+                      borderRadius: 12, border: '1.5px dashed rgba(15, 23, 42, 0.24)', color: '#0b3f3a', background: '#f8fafc',
+                      font: `600 13px ${FONT}`, cursor: (booking || !selectedSlotId) ? 'not-allowed' : 'pointer', minHeight: 46,
+                      opacity: (booking || !selectedSlotId) ? 0.6 : 1,
+                    }}
+                    title="Dev/Test: Bypass Razorpay and book immediately with a simulated payment ID"
+                  >
+                    {booking ? <Loader2 size={15} className="animate-spin" /> : <Zap size={15} color="#0f766e" />}
+                    <span>Instant Pass (Dev/Test)</span>
+                  </button>
+                )}
 
                 {/*
                   * Pay with Razorpay — the real, mandatory payment gateway button.

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { PageTransition } from '../../motion/PageTransition';
 import { fadeInUp } from '../../motion/presets';
+import { SHOW_SANDBOX_UI } from '../../utils/sandboxUi';
 import {
   pharmacyCommerceApi,
   prescriptionsApi,
@@ -491,9 +492,11 @@ export const PharmacyCheckoutPage: React.FC = () => {
                     <p style={{ margin: '0 0 8px 0', fontWeight: 600 }}>
                       No doctor-signed clinical prescriptions found on your account.
                     </p>
-                    <p style={{ margin: '0 0 12px 0', fontSize: 12, color: '#15803d' }}>
-                      ✓ Sandbox Testing Waiver Active: You can complete test checkout directly, or book a consultation with a specialist doctor.
-                    </p>
+                    {SHOW_SANDBOX_UI && (
+                      <p style={{ margin: '0 0 12px 0', fontSize: 12, color: '#15803d' }}>
+                        Sandbox testing waiver active — complete test checkout directly, or book a consultation with a specialist doctor.
+                      </p>
+                    )}
                     <button
                       type="button"
                       onClick={() => navigate('/book')}
@@ -631,30 +634,32 @@ export const PharmacyCheckoutPage: React.FC = () => {
                   )}
                 </button>
 
-                <button
-                  type="button"
-                  onClick={(e) => handlePlaceOrder(e as any, true)}
-                  disabled={submitting}
-                  style={{
-                    width: '100%',
-                    background: '#f8fafc',
-                    color: '#0b3f3a',
-                    border: '1px solid rgba(15, 23, 42, 0.18)',
-                    borderRadius: 14,
-                    padding: '12px 18px',
-                    fontSize: 14,
-                    fontWeight: 600,
-                    cursor: submitting ? 'wait' : 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: 8,
-                  }}
-                  title="Complete instant sandbox payment without external gateway"
-                >
-                  <Zap size={16} color="#0f766e" />
-                  <span>Instant Test / Sandbox Payment</span>
-                </button>
+                {SHOW_SANDBOX_UI && (
+                  <button
+                    type="button"
+                    onClick={(e) => handlePlaceOrder(e as any, true)}
+                    disabled={submitting}
+                    style={{
+                      width: '100%',
+                      background: '#f8fafc',
+                      color: '#0b3f3a',
+                      border: '1px solid rgba(15, 23, 42, 0.18)',
+                      borderRadius: 14,
+                      padding: '12px 18px',
+                      fontSize: 14,
+                      fontWeight: 600,
+                      cursor: submitting ? 'wait' : 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 8,
+                    }}
+                    title="Complete instant sandbox payment without external gateway"
+                  >
+                    <Zap size={16} color="#0f766e" />
+                    <span>Instant Test / Sandbox Payment</span>
+                  </button>
+                )}
               </div>
 
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, fontSize: 12, color: '#5e7b76' }}>
