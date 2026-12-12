@@ -75,10 +75,6 @@ export const Header: React.FC<HeaderProps> = ({
     });
   }, [scrollY]);
 
-  // Logo hover bounce & line redraw trigger
-  const [isLogoHovered, setIsLogoHovered] = useState(false);
-  const [hoverRedrawKey, setHoverRedrawKey] = useState(0);
-
   // Mobile menu
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(() =>
@@ -182,8 +178,6 @@ export const Header: React.FC<HeaderProps> = ({
   const isAdminConsultations = isAdmin && location.pathname.startsWith('/admin') && (adminHash === '#consultations' || adminHash === '#appointments');
   const isAdminPayments = isAdmin && location.pathname.startsWith('/admin') && adminHash === '#payments';
 
-  const wordmarkChars = ['p', 'u', 'l', 's', 'e', 'c', 'a', 'r', 'e'];
-
   const guestNavItems = [
     {
       id: 'home',
@@ -233,7 +227,7 @@ export const Header: React.FC<HeaderProps> = ({
     },
         {
       id: 'for-hospitals',
-      label: 'For Hospitals',
+      label: 'For hospitals',
       href: '#for-hospitals',
       onClick: (e: React.MouseEvent) => {
         e.preventDefault();
@@ -390,12 +384,16 @@ export const Header: React.FC<HeaderProps> = ({
           top: 0,
           zIndex: 50,
           width: '100%',
-          backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.94)' : '#eaf6f2',
-          backdropFilter: isScrolled ? 'blur(12px) saturate(1.4)' : 'none',
-          WebkitBackdropFilter: isScrolled ? 'blur(12px) saturate(1.4)' : 'none',
-          borderBottom: isScrolled ? '1px solid rgba(15, 23, 42, 0.09)' : '1px solid transparent',
-          boxShadow: isScrolled ? '0 2px 10px rgba(20, 60, 55, 0.06)' : 'none',
-          height: '64px',
+          /* Always-visible frosted chrome. Unscrolled: a whisper of white
+             over the page. Scrolled: the chrome firms up with a hairline
+             and a touch more opacity. Same backdrop-filter either way, so
+             the transition is weight, not glass vs. no-glass. */
+          backgroundColor: isScrolled ? 'rgba(255, 255, 255, 0.82)' : 'rgba(255, 255, 255, 0.55)',
+          backdropFilter: 'blur(14px) saturate(1.25)',
+          WebkitBackdropFilter: 'blur(14px) saturate(1.25)',
+          borderBottom: isScrolled ? '1px solid rgba(15, 23, 42, 0.08)' : '1px solid rgba(15, 23, 42, 0.04)',
+          boxShadow: isScrolled ? '0 1px 0 rgba(20, 60, 55, 0.03)' : 'none',
+          height: '56px',
           transition: 'background-color 200ms ease, border-color 200ms ease, box-shadow 200ms ease',
         }}
       >
@@ -414,16 +412,12 @@ export const Header: React.FC<HeaderProps> = ({
             position: 'relative',
           }}
         >
-          {/* LEFT: Logo mark (disc + ECG line) & wordmark ("pulsecare") */}
+          {/* LEFT: Logo mark (disc + ECG line) & wordmark ("pulsecare").
+              Single load moment: the mark fades in and the ECG line draws
+              itself from left to right over 700ms. That IS the signature.
+              No continuous glow, no hover redraw — the brand's one beat. */}
           <div
             onClick={onGoHome}
-            onMouseEnter={() => {
-              if (!reduced) {
-                setIsLogoHovered(true);
-                setHoverRedrawKey(k => k + 1);
-              }
-            }}
-            onMouseLeave={() => setIsLogoHovered(false)}
             style={{
               display: 'flex',
               alignItems: 'center',
@@ -434,22 +428,13 @@ export const Header: React.FC<HeaderProps> = ({
             }}
             title="pulsecare Home"
           >
-            {/* Logo Mark: scale 0.8->1, opacity 0->1, 400ms */}
             <motion.div
-              initial={reduced ? false : { scale: 0.8, opacity: 0 }}
-              animate={{
-                scale: 1,
-                opacity: 1,
-                rotate: isLogoHovered ? [0, -3, 1, 0] : 0,
-              }}
-              transition={{
-                scale: { duration: 0.4, ease: 'easeOut' },
-                opacity: { duration: 0.4, ease: 'easeOut' },
-                rotate: { duration: 0.38, ease: [0.34, 1.56, 0.64, 1] },
-              }}
+              initial={reduced ? false : { scale: 0.85, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.36, ease: 'easeOut' }}
               style={{
-                width: '28px',
-                height: '28px',
+                width: '26px',
+                height: '26px',
                 borderRadius: '50%',
                 backgroundColor: '#0f766e',
                 display: 'flex',
@@ -457,22 +442,10 @@ export const Header: React.FC<HeaderProps> = ({
                 justifyContent: 'center',
                 flexShrink: 0,
                 position: 'relative',
-                boxShadow: '0 2px 8px rgba(15, 118, 110, 0.24)',
               }}
             >
-              {/* Primary ECG line SVG with load draw-in and hover redraw */}
-              <svg
-                width={16}
-                height={16}
-                viewBox="0 0 24 24"
-                fill="none"
-                style={{
-                  overflow: 'visible',
-                }}
-              >
-                {/* Main ECG Path (draws stroke-dashoffset: pathLength -> 0 in 700ms, 100ms after mark lands) */}
+              <svg width={15} height={15} viewBox="0 0 24 24" fill="none" style={{ overflow: 'visible' }}>
                 <motion.path
-                  key={`ecg-${hoverRedrawKey}`}
                   d="M2 12h4l3-7 4 14 3-7h6"
                   stroke="#ffffff"
                   strokeWidth="2.5"
@@ -480,104 +453,65 @@ export const Header: React.FC<HeaderProps> = ({
                   strokeLinejoin="round"
                   initial={reduced ? false : { pathLength: 0 }}
                   animate={{ pathLength: 1 }}
-                  transition={{
-                    duration: hoverRedrawKey > 0 ? 0.3 : 0.7,
-                    delay: hoverRedrawKey > 0 ? 0 : (reduced ? 0 : 0.5),
-                    ease: 'easeOut',
-                  }}
+                  transition={{ duration: 0.7, delay: reduced ? 0 : 0.42, ease: 'easeOut' }}
                 />
-
-                {/* Idle Traveling Highlight: soft white glow sliding left->right across trace every 6s */}
-                {!reduced && (
-                  <path
-                    d="M2 12h4l3-7 4 14 3-7h6"
-                    stroke="#ffffff"
-                    strokeWidth="3.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="ecg-travel-highlight"
-                    style={{
-                      fill: 'none',
-                      strokeDasharray: '8 36',
-                      pointerEvents: 'none',
-                    }}
-                  />
-                )}
               </svg>
             </motion.div>
 
-            {/* Wordmark: letters fade/rise in, 20ms stagger per character */}
-            <div
+            {/* Wordmark: single fade in, no per-letter stagger. */}
+            <motion.div
+              initial={reduced ? false : { opacity: 0, y: 3 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.28, delay: reduced ? 0 : 0.18, ease: 'easeOut' }}
               style={{
                 fontFamily: "'Space Grotesk', sans-serif",
-                fontSize: '19px',
-                fontWeight: 700,
+                fontSize: '18px',
+                fontWeight: 600,
                 color: '#0b3f3a',
-                letterSpacing: '-0.02em',
+                letterSpacing: '-0.025em',
                 lineHeight: 1,
-                display: 'inline-flex',
               }}
             >
-              {wordmarkChars.map((char, idx) => (
-                <motion.span
-                  key={idx}
-                  initial={reduced ? false : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    duration: 0.32,
-                    delay: reduced ? 0 : 0.15 + idx * 0.02,
-                    ease: 'easeOut',
-                  }}
-                  style={{ display: 'inline-block' }}
-                >
-                  {char}
-                </motion.span>
-              ))}
-            </div>
+              pulsecare
+            </motion.div>
           </div>
 
-          {/* MIDDLE: Floating Capsule Navigation Bar (PulseCare Brand Palette) */}
+          {/* MIDDLE: flat nav row with a 2px teal underline that slides to
+              the active item. Measurement comes from navPillRect, same as
+              before — only the visual changed from fill-pill to underline.
+              No background chrome, no border, no padding. The underline
+              IS the active state. */}
           {!isMobile && currentNavItems.length > 0 && (
             <nav
               ref={navRef}
               onMouseLeave={() => setHoveredNavId(null)}
               style={{
                 display: 'inline-flex',
-                alignItems: 'center',
-                backgroundColor: isScrolled ? '#f2fbf8' : 'rgba(15, 118, 110, 0.08)',
-                borderRadius: '9999px',
-                padding: '4px',
-                border: '1px solid #cbe4dd',
+                alignItems: 'stretch',
                 position: 'relative',
-                gap: '2px',
-                transition: 'background-color 200ms ease, border-color 200ms ease',
+                gap: '4px',
+                height: '100%',
               }}
             >
-              {/* Single sliding active capsule */}
               {navPillRect && (
                 <motion.span
                   aria-hidden="true"
                   initial={false}
-                  animate={{
-                    x: navPillRect.x,
-                    y: navPillRect.y,
-                    width: navPillRect.width,
-                    height: navPillRect.height,
-                  }}
+                  animate={{ x: navPillRect.x, width: navPillRect.width }}
                   transition={
                     reduced
                       ? { duration: 0 }
-                      : { type: 'spring', stiffness: 420, damping: 34, mass: 0.75 }
+                      : { type: 'spring', stiffness: 500, damping: 38, mass: 0.6 }
                   }
                   style={{
                     position: 'absolute',
-                    top: 0,
                     left: 0,
+                    bottom: 0,
+                    height: '2px',
                     backgroundColor: '#0f766e',
-                    borderRadius: '9999px',
-                    boxShadow: '0 2px 8px rgba(15, 118, 110, 0.24)',
+                    borderRadius: '2px',
                     pointerEvents: 'none',
-                    zIndex: 0,
+                    zIndex: 1,
                   }}
                 />
               )}
@@ -587,14 +521,9 @@ export const Header: React.FC<HeaderProps> = ({
                 return (
                   <a
                     key={item.id}
-                    ref={(el) => {
-                      navItemRefs.current[item.id] = el;
-                    }}
+                    ref={(el) => { navItemRefs.current[item.id] = el; }}
                     href={item.href}
-                    onClick={(e) => {
-                      setHoveredNavId(null);
-                      item.onClick(e);
-                    }}
+                    onClick={(e) => { setHoveredNavId(null); item.onClick(e); }}
                     onMouseEnter={() => setHoveredNavId(item.id)}
                     onMouseLeave={() => setHoveredNavId((prev) => (prev === item.id ? null : prev))}
                     style={{
@@ -602,22 +531,21 @@ export const Header: React.FC<HeaderProps> = ({
                       display: 'inline-flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      padding: '6px 14px',
-                      borderRadius: '9999px',
+                      padding: '0 14px',
                       backgroundColor: 'transparent',
                       textDecoration: 'none',
                       cursor: 'pointer',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      color: item.isActive ? '#ffffff' : isHovered ? '#0b3f3a' : '#52736d',
+                      fontSize: '13.5px',
+                      fontWeight: item.isActive ? 600 : 500,
+                      color: item.isActive ? '#0b3f3a' : isHovered ? '#0b3f3a' : '#52736d',
                       fontFamily: "'Space Grotesk', sans-serif",
                       letterSpacing: '-0.01em',
-                      transition: 'color 180ms cubic-bezier(0.22, 1, 0.36, 1)',
+                      transition: 'color 160ms cubic-bezier(0.22, 1, 0.36, 1)',
                       whiteSpace: 'nowrap',
-                      zIndex: 1,
+                      height: '100%',
                     }}
                   >
-                    <span>{item.label}</span>
+                    {item.label}
                   </a>
                 );
               })}
@@ -657,58 +585,56 @@ export const Header: React.FC<HeaderProps> = ({
                     </button>
                     <button
                       onClick={onOpenRegister || onOpenAuth}
-                      className="hover-lift"
                       style={{
-                        backgroundColor: '#0f766e',
-                        color: '#ffffff',
-                        border: 'none',
-                        borderRadius: '12px',
-                        padding: '7px 16px',
+                        backgroundColor: 'transparent',
+                        color: '#0b3f3a',
+                        border: '1px solid rgba(15, 23, 42, 0.18)',
+                        borderRadius: '10px',
+                        padding: '6px 14px',
                         fontSize: '13.5px',
-                        fontWeight: 600,
+                        fontWeight: 500,
                         cursor: 'pointer',
                         fontFamily: "'Space Grotesk', sans-serif",
-                        transition: 'background-color 150ms ease',
-                        boxShadow: '0 2px 10px rgba(20, 60, 55, 0.08)',
+                        transition: 'border-color 160ms ease, background-color 160ms ease',
                       }}
-                      onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#0d655e')}
-                      onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#0f766e')}
+                      onMouseEnter={e => {
+                        e.currentTarget.style.borderColor = 'rgba(15, 23, 42, 0.35)';
+                        e.currentTarget.style.backgroundColor = 'rgba(15, 23, 42, 0.03)';
+                      }}
+                      onMouseLeave={e => {
+                        e.currentTarget.style.borderColor = 'rgba(15, 23, 42, 0.18)';
+                        e.currentTarget.style.backgroundColor = 'transparent';
+                      }}
                     >
                       Sign up
                     </button>
                   </>
                 )}
 
-                {/* Coral "Book now" CTA */}
-                <motion.button
+                {/* Primary CTA — coral. Flat and still; no infinite pulse
+                    (that read as a generic SaaS attention-grabber). Hover
+                    nudges the color only. */}
+                <button
                   onClick={onGetCare}
-                  className="coral-book-btn"
-                  initial={reduced ? false : { opacity: 0, scale: 0.95 }}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                  }}
-                  transition={{
-                    opacity: { duration: 0.35, delay: reduced ? 0 : 0.5, ease: 'easeOut' },
-                  }}
                   style={{
                     backgroundColor: '#ff6b5b',
                     color: '#ffffff',
                     border: 'none',
-                    borderRadius: '12px',
-                    padding: '8px 18px',
+                    borderRadius: '10px',
+                    padding: '8px 16px',
                     fontSize: '13.5px',
                     fontWeight: 600,
                     cursor: 'pointer',
                     fontFamily: "'Space Grotesk', sans-serif",
-                    transition: 'background-color 150ms ease',
+                    transition: 'background-color 160ms ease',
                     whiteSpace: 'nowrap',
+                    letterSpacing: '-0.005em',
                   }}
                   onMouseEnter={e => (e.currentTarget.style.backgroundColor = '#e85949')}
                   onMouseLeave={e => (e.currentTarget.style.backgroundColor = '#ff6b5b')}
                 >
                   Book now
-                </motion.button>
+                </button>
               </>
             )}
 
@@ -763,28 +689,27 @@ export const Header: React.FC<HeaderProps> = ({
                       display: 'flex',
                       alignItems: 'center',
                       gap: '8px',
-                      padding: '5px 10px',
-                      borderRadius: '12px',
-                      border: userDropdownOpen ? '1px solid rgba(15, 23, 42, 0.24)' : '1px solid transparent',
-                      backgroundColor: userDropdownOpen ? '#eaf6f2' : 'transparent',
+                      padding: '4px 8px 4px 4px',
+                      borderRadius: '9999px',
+                      border: '1px solid transparent',
+                      backgroundColor: userDropdownOpen ? 'rgba(15, 118, 110, 0.08)' : 'transparent',
                       cursor: 'pointer',
                       fontFamily: "'Space Grotesk', sans-serif",
-                      transition: 'all 150ms ease',
+                      transition: 'background-color 150ms ease',
                       outline: 'none',
                     }}
                     onMouseEnter={e => {
-                      if (!userDropdownOpen) e.currentTarget.style.backgroundColor = '#f0f9f6';
+                      if (!userDropdownOpen) e.currentTarget.style.backgroundColor = 'rgba(15, 118, 110, 0.05)';
                     }}
                     onMouseLeave={e => {
                       if (!userDropdownOpen) e.currentTarget.style.backgroundColor = 'transparent';
                     }}
-                    title="User account menu"
+                    title="Account menu"
                     aria-expanded={userDropdownOpen}
                   >
-                    {/* User Avatar Circle */}
                     <div style={{
-                      width: '28px',
-                      height: '28px',
+                      width: '26px',
+                      height: '26px',
                       borderRadius: '50%',
                       backgroundColor: '#0f766e',
                       color: '#ffffff',
@@ -792,28 +717,29 @@ export const Header: React.FC<HeaderProps> = ({
                       alignItems: 'center',
                       justifyContent: 'center',
                       fontSize: '11px',
-                      fontWeight: 700,
+                      fontWeight: 600,
                       flexShrink: 0,
+                      letterSpacing: 0,
                     }}>
                       {getInitials(currentUser.fullName)}
                     </div>
                     <span style={{
-                      fontSize: '13.5px',
-                      fontWeight: 600,
+                      fontSize: '13px',
+                      fontWeight: 500,
                       color: '#0b3f3a',
-                      maxWidth: '160px',
+                      maxWidth: '140px',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
                       whiteSpace: 'nowrap',
                     }}>
-                      {currentUser.fullName || (isDoctor ? 'Doctor' : isAdmin ? 'Platform Admin' : 'Patient')}
+                      {(currentUser.fullName || (isDoctor ? 'Doctor' : isAdmin ? 'Admin' : 'Patient')).split(' ')[0]}
                     </span>
                     <motion.div
                       animate={{ rotate: userDropdownOpen ? 180 : 0 }}
                       transition={{ duration: 0.18, ease: 'easeOut' }}
                       style={{ display: 'flex', alignItems: 'center' }}
                     >
-                      <ChevronDown size={14} color="#0f766e" />
+                      <ChevronDown size={13} color="#52736d" />
                     </motion.div>
                   </button>
 
@@ -853,19 +779,24 @@ export const Header: React.FC<HeaderProps> = ({
                               {currentUser.email}
                             </div>
                           )}
-                          <div style={{ marginTop: '6px' }}>
+                          <div style={{ marginTop: '8px', display: 'flex', alignItems: 'center', gap: '6px' }}>
                             <span style={{
-                              fontSize: '10px',
-                              fontWeight: 700,
-                              textTransform: 'uppercase',
-                              letterSpacing: '0.04em',
-                              backgroundColor: isDoctor ? '#dcfce7' : '#eaf6f2',
-                              color: isDoctor ? '#15803d' : '#0f766e',
-                              padding: '2px 8px',
-                              borderRadius: '9999px',
-                              display: 'inline-block',
+                              width: '5px', height: '5px', borderRadius: '50%',
+                              backgroundColor: isDoctor ? '#15803d' : '#0f766e',
+                              flexShrink: 0,
+                            }} />
+                            <span style={{
+                              fontSize: '11.5px',
+                              fontWeight: 500,
+                              color: '#52736d',
+                              letterSpacing: 0,
                             }}>
-                              {currentUser.role || 'PATIENT'}
+                              Signed in as {
+                                currentUser.role === 'DOCTOR' ? 'a doctor'
+                                : currentUser.role === 'ADMIN' ? 'an administrator'
+                                : currentUser.role === 'PHARMACIST' ? 'a pharmacist'
+                                : 'a patient'
+                              }
                             </span>
                           </div>
                         </div>
@@ -1041,19 +972,23 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* 2px Teal Reading Progress Bar at the bottom edge - silky smooth continuous spring transition */}
+        {/* Thin reading progress line. Only visible once the user is
+            actually scrolling; invisible at rest so it doesn't add a
+            second hairline under the header border. */}
         <motion.div
           style={{
             position: 'absolute',
             bottom: 0,
             left: 0,
             right: 0,
-            height: '2px',
+            height: '1.5px',
             backgroundColor: '#0f766e',
             scaleX: reduced ? scrollYProgress : smoothScaleX,
             transformOrigin: '0%',
             zIndex: 10,
             pointerEvents: 'none',
+            opacity: isScrolled ? 0.85 : 0,
+            transition: 'opacity 200ms ease',
           }}
         />
       </header>
@@ -1068,14 +1003,14 @@ export const Header: React.FC<HeaderProps> = ({
             transition={{ duration: 0.24, ease: EASE_HEADER }}
             style={{
               position: 'fixed',
-              top: '64px',
+              top: '56px',
               left: 0,
               right: 0,
               zIndex: 49,
               backgroundColor: '#ffffff',
               borderBottom: '1px solid rgba(15, 23, 42, 0.09)',
               boxShadow: '0 10px 24px rgba(15, 23, 42, 0.10)',
-              maxHeight: 'calc(100dvh - 64px)',
+              maxHeight: 'calc(100dvh - 56px)',
               overflowY: 'auto',
               fontFamily: "'Space Grotesk', sans-serif",
             }}
@@ -1262,57 +1197,6 @@ export const Header: React.FC<HeaderProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Component-scoped Micro-motion Animations & Accessibility Rules */}
-      <style>{`
-        /* Coral "Book now" CTA 4s subtle breathing shadow */
-        @keyframes ctaBreathe {
-          0%, 100% {
-            box-shadow: 0 2px 8px rgba(255, 107, 91, 0.15);
-          }
-          50% {
-            box-shadow: 0 4px 14px rgba(255, 107, 91, 0.35);
-          }
-        }
-
-        .coral-book-btn {
-          animation: ctaBreathe 4s ease-in-out infinite;
-        }
-
-        /* 6s traveling highlight loop across the ECG trace */
-        @keyframes ecgTravelGlow {
-          0% {
-            stroke-dashoffset: 40;
-            opacity: 0;
-          }
-          5% {
-            opacity: 0.95;
-          }
-          32% {
-            stroke-dashoffset: -40;
-            opacity: 0.95;
-          }
-          40%, 100% {
-            stroke-dashoffset: -40;
-            opacity: 0;
-          }
-        }
-
-        .ecg-travel-highlight {
-          animation: ecgTravelGlow 6s ease-in-out infinite;
-        }
-
-        /* Accessibility: Prefers Reduced Motion */
-        @media (prefers-reduced-motion: reduce) {
-          .coral-book-btn {
-            animation: none !important;
-            box-shadow: 0 2px 10px rgba(20, 60, 55, 0.08) !important;
-          }
-          .ecg-travel-highlight {
-            animation: none !important;
-            display: none !important;
-          }
-        }
-      `}</style>
     </>
   );
 };
