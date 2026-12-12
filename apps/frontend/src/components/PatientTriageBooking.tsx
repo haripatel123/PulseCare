@@ -984,7 +984,11 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
   };
   const h2: React.CSSProperties = { font: `700 24px/1.2 ${FONT}`, color: 'var(--ink)', letterSpacing: '-.02em', margin: '0 0 6px' };
   const sub: React.CSSProperties = { font: `400 14px/1.5 ${FONT}`, color: 'var(--ink-muted)', margin: '0 0 22px' };
-  const kicker: React.CSSProperties = { font: `600 10px ${FONT}`, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: 10 };
+  /* Sentence-case eyebrow. The old version used uppercase + 0.14em
+     letter-spacing — the exact "tracked-out all-caps eyebrow" tell
+     the frontend-design skill flags. This version pairs a step counter
+     on the left with a short category label, both at the same weight. */
+  const kicker: React.CSSProperties = { font: `500 12px ${FONT}`, color: 'var(--ink-muted)', marginBottom: 10, letterSpacing: 0 };
   const btnPrimary: React.CSSProperties = {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
     padding: '12px 22px', background: 'var(--primary)', color: '#fff', border: 'none',
@@ -1044,7 +1048,7 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
     // 0 — complaint
     (
       <div key="q0">
-        <div style={kicker}>About you · 1 of 6</div>
+        <div style={kicker}>Question 1 of 6</div>
         <h2 style={h2}>What's bothering you?</h2>
         <p style={sub}>In your own words — a sentence is plenty.</p>
         <textarea
@@ -1064,7 +1068,7 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
     // 1 — symptoms
     (
       <div key="q1">
-        <div style={kicker}>Symptoms · 2 of 6</div>
+        <div style={kicker}>Question 2 of 6</div>
         <h2 style={h2}>Anything specific you're noticing?</h2>
         <p style={sub}>Tap any that apply — or skip if none fit.</p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -1085,7 +1089,7 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
     // 2 — duration
     (
       <div key="q2">
-        <div style={kicker}>Timeline · 3 of 6</div>
+        <div style={kicker}>Question 3 of 6</div>
         <h2 style={h2}>How long has this been going on?</h2>
         <p style={sub}>An estimate is fine.</p>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
@@ -1111,7 +1115,7 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
     // 3 — pain
     (
       <div key="q3">
-        <div style={kicker}>Discomfort · 4 of 6</div>
+        <div style={kicker}>Question 4 of 6</div>
         <h2 style={h2}>How much does it hurt?</h2>
         <p style={sub}>0 is none, 10 is the worst pain you can imagine.</p>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 14 }}>
@@ -1124,7 +1128,7 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
     // 4 — red flags
     (
       <div key="q4">
-        <div style={kicker}>Safety · 5 of 6</div>
+        <div style={kicker}>Question 5 of 6</div>
         <h2 style={h2}>Any of these right now?</h2>
         <p style={sub}>Helps us know if you need to be seen immediately.</p>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -1150,8 +1154,8 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
       <div key="q5">
         <div style={kicker}>
           {isShortcut
-            ? (effectiveSpecialty ? `Fast lane · ${effectiveSpecialty}` : 'Fast lane · Optional records')
-            : 'Optional · 6 of 6'}
+            ? (effectiveSpecialty ? `Fast lane for ${effectiveSpecialty}` : 'Optional records')
+            : 'Question 6 of 6, optional'}
         </div>
         <h2 style={h2}>Have a photo or report to share?</h2>
         <p style={sub}>A rash photo, lab report, or previous prescription helps the doctor prepare.</p>
@@ -1203,16 +1207,33 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
         }}
       />
       <div style={{ maxWidth: 880, margin: '48px auto', padding: '0 24px' }}>
-        {/* Step Indicator Header (hidden in shortcut mode — steps 1 & 2 were bypassed) */}
+        {/* Step indicator — three labels with a 2px underline under the
+            current one. Numbering is honest (the booking IS a sequence)
+            but we drop the heavy "1." prefix and center-aligned bold,
+            which read as a wizard. Now it reads as three destinations. */}
         {!isShortcut && (
-          <div style={{ textAlign: 'center', marginBottom: 28 }}>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 20, font: `600 13px ${FONT}`, color: 'var(--muted)' }}>
-              {['1. Intake', '2. Review', '3. Book & Pay'].map((l, i) => (
-                <span key={l} style={{ color: stepIdx >= i ? 'var(--primary)' : 'var(--ink-muted)', fontWeight: stepIdx === i ? 700 : 500 }}>
-                  {l}
-                </span>
-              ))}
-            </div>
+          <div style={{
+            display: 'flex', justifyContent: 'center', gap: 32,
+            marginBottom: 32, paddingBottom: 14,
+            borderBottom: '1px solid rgba(15, 23, 42, 0.06)',
+          }}>
+            {['Intake', 'Review', 'Book & pay'].map((l, i) => (
+              <span key={l} style={{
+                position: 'relative',
+                padding: '0 2px 10px',
+                font: `${stepIdx === i ? 600 : 500} 13px ${FONT}`,
+                color: stepIdx === i ? 'var(--ink)' : stepIdx > i ? 'var(--primary)' : 'var(--ink-muted)',
+                letterSpacing: 0,
+              }}>
+                {l}
+                {stepIdx === i && (
+                  <span style={{
+                    position: 'absolute', left: 0, right: 0, bottom: -1,
+                    height: 2, background: 'var(--primary)', borderRadius: 2,
+                  }} />
+                )}
+              </span>
+            ))}
           </div>
         )}
 
@@ -1264,26 +1285,34 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
           </div>
         )}
 
-        {/* STEP 2: Urgency Review */}
+        {/* STEP 2: Urgency Review — the signature moment of the booking.
+            The verdict (friendly label + coloured dot) IS the headline.
+            No tracked-out eyebrow above it, no all-caps "AI ASSESSED"
+            pill; the confidence line sits quietly below in prose. */}
         {step === 2 && assessment && (
           <div style={card}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-              <div style={{ font: `600 11px ${FONT}`, letterSpacing: '.09em', textTransform: 'uppercase', color: urgencyColor(assessment.urgency) }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+              <span aria-hidden="true" style={{
+                width: 9, height: 9, borderRadius: '50%',
+                background: urgencyColor(assessment.urgency), flexShrink: 0,
+              }} />
+              <h2 style={{
+                font: `600 22px/1.2 ${FONT}`,
+                color: urgencyColor(assessment.urgency),
+                letterSpacing: '-.02em',
+                margin: 0,
+              }}>
                 {friendlyUrgency(assessment.urgency).label}
-              </div>
-              {assessment.aiPowered && (
-                <span style={{
-                  font: `500 10px ${FONT}`, letterSpacing: '.06em', textTransform: 'uppercase',
-                  padding: '2px 8px', borderRadius: 9999, background: '#ecfdf5',
-                  color: '#065f46', border: '1px solid rgba(15, 23, 42, 0.09)',
-                }}>
-                  AI assessed{assessment.confidence != null ? ' · ' + Math.round(assessment.confidence * 100) + '% confidence' : ''}
-                </span>
-              )}
+              </h2>
             </div>
-            <p style={{ font: `500 17px/1.5 ${FONT}`, color: 'var(--ink)', letterSpacing: '-.005em', margin: '0 0 14px', maxWidth: 460 }}>
+            <p style={{ font: `400 15px/1.6 ${FONT}`, color: 'var(--ink)', margin: '0 0 10px', maxWidth: 480 }}>
               {friendlyUrgency(assessment.urgency).message}
             </p>
+            {assessment.aiPowered && assessment.confidence != null && (
+              <div style={{ font: `400 12px ${FONT}`, color: 'var(--ink-muted)', margin: '0 0 14px' }}>
+                AI-assessed, {Math.round(assessment.confidence * 100)}% confidence.
+              </div>
+            )}
             <div style={{ font: `400 13px ${FONT}`, color: 'var(--ink-muted)' }}>
               Recommended specialty: <strong style={{ color: 'var(--ink)' }}>{assessment.suggestedSpecialty}</strong>
             </div>
@@ -1333,9 +1362,9 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
             )}
 
             <div style={{ borderTop: '1px solid var(--border)', borderBottom: '1px solid var(--border)', margin: '26px 0', padding: '20px 0' }}>
-              <div style={{ font: `600 11px ${FONT}`, letterSpacing: '.05em', textTransform: 'uppercase', color: 'var(--ink)', marginBottom: 8 }}>What you told us</div>
+              <div style={{ font: `500 12px ${FONT}`, color: 'var(--ink-muted)', marginBottom: 8, letterSpacing: 0 }}>What you told us</div>
               <p style={{ font: `400 13px/1.7 ${FONT}`, color: 'var(--muted)', margin: 0 }}>
-                You told us: “{assessment.chiefComplaint}.”
+                “{assessment.chiefComplaint}.”
                 {assessment.symptoms.length > 0 && <> You mentioned {assessment.symptoms.join(', ').toLowerCase()}.</>}{' '}
                 Pain {assessment.painLevel}/10, going on for {assessment.durationDays} day{assessment.durationDays === 1 ? '' : 's'}.
                 {(assessment.chestPain || assessment.shortnessOfBreath) && <> You also flagged chest or breathing trouble.</>}
@@ -1395,8 +1424,8 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
                     <Upload size={13} /> {attachments.length > 0 ? `Edit shared reports (${attachments.length})` : 'Attach photo or report'}
                   </button>
                 </div>
-                <div style={{ display: 'inline-block', font: `600 10px ${FONT}`, letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--primary)', background: '#e3f1ed', padding: '4px 10px', borderRadius: 9999, marginBottom: 12 }}>
-                  Fast lane · {effectiveSpecialty}
+                <div style={{ display: 'inline-block', font: `500 12px ${FONT}`, color: 'var(--primary)', background: '#e3f1ed', padding: '4px 10px', borderRadius: 9999, marginBottom: 12, letterSpacing: 0 }}>
+                  Fast lane for {effectiveSpecialty}
                 </div>
                 <h2 style={h2}>Pick your doctor, time & checkout</h2>
                 <p style={sub}>
@@ -1488,7 +1517,7 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
                           : <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e3f1ed', color: 'var(--primary)', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `700 14px ${FONT}` }}>{getDoctorInitials(doc.fullName)}</span>}
                         <span>
                           <span style={{ display: 'block', font: `600 15px ${FONT}`, color: 'var(--ink)' }}>{doc.fullName}</span>
-                          <span style={{ display: 'block', font: `400 13px ${FONT}`, color: 'var(--ink-muted)' }}>{doc.specialty} · {doc.hospital}</span>
+                          <span style={{ display: 'block', font: `400 13px ${FONT}`, color: 'var(--ink-muted)' }}>{doc.specialty}, {doc.hospital}</span>
                         </span>
                       </span>
                       <span style={{ textAlign: 'right' }}>
@@ -1554,7 +1583,7 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
                     flex: '0 0 auto', minWidth: 92, padding: '11px 12px', borderRadius: 14, cursor: 'pointer', textAlign: 'center', scrollSnapAlign: 'start',
                     border: on ? '1.5px solid #334155' : '1px solid var(--border)', background: on ? '#f1f5f9' : '#fff',
                   }}>
-                    <span style={{ display: 'block', font: `700 12px ${FONT}`, textTransform: 'uppercase', letterSpacing: '.04em', color: 'var(--ink)' }}>{day.dayName}</span>
+                    <span style={{ display: 'block', font: `600 13px ${FONT}`, color: 'var(--ink)', letterSpacing: 0 }}>{day.dayName}</span>
                     <span style={{ display: 'block', font: `600 12px ${FONT}`, color: on ? '#334155' : 'var(--ink-muted)', marginTop: 2 }}>{day.dateFormatted}</span>
                     <span style={{
                       display: 'inline-block', marginTop: 7, padding: '2px 9px', borderRadius: 9999, font: `600 11px ${FONT}`,
@@ -1722,11 +1751,23 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
               />
             </div>
 
-            {/* Summary Line */}
-            <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border)', font: `500 13px ${FONT}`, color: 'var(--muted)' }}>
-              {selectedDoctor && selectedSlot
-                ? `${effectiveSpecialty} · ${selectedDoctor.fullName} · ${formatSlot(selectedSlot.slotAt)} · ${consultationType === 'VIDEO' ? 'Video call' : 'In person'}`
-                : 'Pick a specialist, day, and time slot to finalize.'}
+            {/* Booking summary — stacked, not a middle-dot chain. The old
+                "Specialty · Doctor · Slot · Mode" one-liner was the full
+                A·B·C·D template-chrome pattern. Reading it as a short list
+                is faster for a patient confirming before they pay. */}
+            <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border)' }}>
+              {selectedDoctor && selectedSlot ? (
+                <div style={{ font: `400 13px/1.7 ${FONT}`, color: 'var(--muted)' }}>
+                  <span style={{ color: 'var(--ink)', fontWeight: 500 }}>{selectedDoctor.fullName}</span>
+                  {', '}{effectiveSpecialty}
+                  <br />
+                  {consultationType === 'VIDEO' ? 'Video call' : 'In person'} on {formatSlot(selectedSlot.slotAt)}
+                </div>
+              ) : (
+                <div style={{ font: `400 13px/1.7 ${FONT}`, color: 'var(--muted)' }}>
+                  Pick a specialist, day, and time slot to finalize.
+                </div>
+              )}
             </div>
 
             {bookingError && <div style={{ marginTop: 16, padding: '12px 16px', borderRadius: 12, background: 'rgba(220,38,38,.08)', color: 'var(--danger)', font: `400 13px ${FONT}` }}>{bookingError}</div>}
