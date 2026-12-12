@@ -4,7 +4,6 @@ import {
   MapPin,
   ArrowRight,
   Star,
-  Check,
   Building2,
   Loader2,
   X,
@@ -14,12 +13,36 @@ import {
   Clock,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import type { Hospital, DoctorReview } from '../types';
 import { publicHospitalsApi, reviewsApi } from '../services/api';
 import { CustomSelect } from './CustomSelect';
 import { PageTransition } from '../motion/PageTransition';
 import { EASE_ENTER } from '../motion/presets';
+
+/* -----------------------------------------------------------
+ * Hero reveal: a single orchestrated moment on page load.
+ * Headline → sub → actions → search → preview card, then the
+ * urgency dot pulses once (via CSS). Nothing else on the page
+ * animates on scroll — the signature stays undiluted.
+ * ---------------------------------------------------------*/
+const heroGroup: Variants = {
+  initial: {},
+  animate: {
+    transition: {
+      staggerChildren: 0.08,
+      delayChildren: 0.05,
+    },
+  },
+};
+const heroItem: Variants = {
+  initial: { opacity: 0, y: 10 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.42, ease: EASE_ENTER },
+  },
+};
 import BodyMapHero from './BodyMapHero';
 import SpecialtyGrid from './SpecialtyGrid';
 
@@ -106,18 +129,46 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     }}>
       <style>{`
         .lp-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:64px;align-items:center;margin-bottom:96px}
-        .lp-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+        /* Asymmetric tile grid: Video consult is the primary entry; the other
+           three stack beside it. Hierarchy encodes which entry we think most
+           people should use. */
+        .lp-tiles{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-rows:repeat(3,1fr);gap:14px;min-height:460px}
+        .lp-tile{background:#fff;border:1px solid rgba(15,23,42,0.09);border-radius:16px;padding:16px;cursor:pointer;text-align:left;font-family:inherit;transition:border-color 160ms ease,transform 160ms ease;color:inherit;display:flex;flex-direction:column}
+        .lp-tile:hover{border-color:rgba(15,23,42,0.22);transform:translateY(-1px)}
+        .lp-tile--primary{grid-column:1;grid-row:1/4;padding:20px}
+        .lp-tile--primary .lp-tile__media{height:100%;min-height:260px;margin-bottom:16px}
+        .lp-tile__media{width:100%;border-radius:12px;overflow:hidden;background:#eaf6f2;margin-bottom:14px;flex:1}
+        .lp-tile__media img{width:100%;height:100%;object-fit:cover;display:block}
+        .lp-tile--side .lp-tile__media{min-height:80px;height:80px;flex:0 0 80px}
+        .lp-tile--side{flex-direction:row;align-items:center;gap:14px;padding:12px}
+        .lp-tile--side .lp-tile__media{width:92px;flex:0 0 92px;height:68px;min-height:0;margin-bottom:0;border-radius:10px}
+        .lp-tile--side .lp-tile__body{flex:1;min-width:0}
+        /* Signature: urgency dot pulses ONCE after the hero lands. One beat,
+           then still. Respects prefers-reduced-motion via animations.css. */
+        @keyframes lpUrgencyPulse {
+          0%   { transform: scale(1); opacity: 1; }
+          40%  { transform: scale(1.75); opacity: 0.55; }
+          70%  { transform: scale(1); opacity: 1; }
+          100% { transform: scale(1); opacity: 1; }
+        }
+        .lp-urgency-dot{position:relative;display:inline-block;width:8px;height:8px;border-radius:50%;background:#d97706}
+        .lp-urgency-dot::after{content:'';position:absolute;inset:0;border-radius:50%;background:#d97706;opacity:0;animation:lpUrgencyPulse 1.4s cubic-bezier(0.22,1,0.36,1) 1.1s 1 both}
         @media(max-width:1024px){.lp-hero{grid-template-columns:1fr;gap:48px}}
-        @media(max-width:768px){.lp-tiles{grid-template-columns:repeat(2,1fr)}}
-        @media(max-width:480px){.lp-tiles{grid-template-columns:1fr}}
+        @media(max-width:860px){
+          .lp-tiles{grid-template-columns:1fr;grid-template-rows:auto;min-height:0}
+          .lp-tile--primary{grid-column:1;grid-row:auto;padding:16px}
+          .lp-tile--primary .lp-tile__media{min-height:180px}
+          .lp-tile--side{flex-direction:column;align-items:stretch;gap:0}
+          .lp-tile--side .lp-tile__media{width:100%;flex:1;height:120px;margin-bottom:12px}
+        }
       `}</style>
 
       {/* ============ HERO ============ */}
       <section className="lp-hero">
 
-        {/* Left: text + search */}
-        <div>
-          <h1 style={{
+        {/* Left: text + search — staggered in on load */}
+        <motion.div variants={heroGroup} initial="initial" animate="animate">
+          <motion.h1 variants={heroItem} style={{
             font: `600 56px/1.05 ${FONT}`,
             letterSpacing: '-0.025em',
             color: '#0b3f3a',
@@ -125,8 +176,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             maxWidth: 560,
           }}>
             See a doctor before your symptom gets worse
-          </h1>
-          <p style={{
+          </motion.h1>
+          <motion.p variants={heroItem} style={{
             font: `400 17px/1.5 ${FONT}`,
             color: '#52736d',
             margin: '0 0 36px',
@@ -134,10 +185,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           }}>
             Describe what&rsquo;s bothering you. We classify urgency, suggest
             the right specialty, and book a slot at a hospital near you.
-          </p>
+          </motion.p>
 
           {/* Primary + secondary action */}
-          <div style={{ display: 'flex', gap: 12, marginBottom: 40, flexWrap: 'wrap' }}>
+          <motion.div variants={heroItem} style={{ display: 'flex', gap: 12, marginBottom: 40, flexWrap: 'wrap' }}>
             <button
               onClick={() => onGetCare?.('/book')}
               style={{
@@ -162,10 +213,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
             >
               Browse specialties
             </button>
-          </div>
+          </motion.div>
 
           {/* Search a hospital by name — secondary entry */}
-          <div ref={searchContainerRef} style={{ position: 'relative', maxWidth: 560 }}>
+          <motion.div variants={heroItem} ref={searchContainerRef} style={{ position: 'relative', maxWidth: 560 }}>
             <div style={{
               font: `500 12px ${FONT}`, color: '#8aa39d', marginBottom: 8,
             }}>
@@ -248,10 +299,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                       </div>
                       <div style={{ font: `400 12px ${FONT}`, color: '#52736d', marginTop: 2 }}>
                         {[h.city, h.state].filter(Boolean).join(', ') || 'Location unknown'}
-                        {h.specialties.length > 0 && (
-                          <> &middot; {h.specialties.length} specialt{h.specialties.length === 1 ? 'y' : 'ies'}</>
-                        )}
                       </div>
+                      {h.specialties.length > 0 && (
+                        <div style={{ font: `400 11px ${FONT}`, color: '#8aa39d', marginTop: 4 }}>
+                          {h.specialties.length} specialt{h.specialties.length === 1 ? 'y' : 'ies'} listed
+                        </div>
+                      )}
                     </button>
                   ))}
                 </motion.div>
@@ -269,13 +322,19 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 No hospitals match &ldquo;{searchQuery}&rdquo; in {city}.
               </div>
             )}
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* Right: triage-result preview card (the signature moment).
             Shows what the app PRODUCES — not a stock photo of a doctor.
             Rendered entirely in code so it stays crisp on every density. */}
-        <TriageResultPreview />
+        <motion.div
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, delay: 0.42, ease: EASE_ENTER }}
+        >
+          <TriageResultPreview />
+        </motion.div>
       </section>
 
       {/* Hospital preview modal */}
@@ -291,42 +350,57 @@ export const LandingPage: React.FC<LandingPageProps> = ({
         )}
       </AnimatePresence>
 
-      {/* ============ 4 ENTRY POINTS (tiles) ============ */}
+      {/* ============ ENTRY POINTS (asymmetric: 1 primary + 3 side) ============ */}
       <section id="find-care" style={{ marginBottom: 96 }}>
         <div style={{ font: `500 13px ${FONT}`, color: '#8aa39d', marginBottom: 20 }}>
           Ways to start
         </div>
         <div className="lp-tiles">
+          {/* Primary tile: Video consult — spans full column height.
+              Hierarchy encodes which entry we think most people want. */}
+          <button
+            className="lp-tile lp-tile--primary"
+            onClick={() => onGetCare?.('/book')}
+          >
+            <div className="lp-tile__media">
+              <img src="/video-consult.jpg" alt="Video consult" />
+            </div>
+            <div>
+              <div style={{ font: `600 20px ${FONT}`, color: '#0b3f3a', letterSpacing: '-0.015em' }}>
+                Video consult with a verified doctor
+              </div>
+              <div style={{ font: `400 14px/1.5 ${FONT}`, color: '#52736d', marginTop: 6, maxWidth: 360 }}>
+                Private call, booked around your schedule. Prescription issued at the end if needed.
+              </div>
+              <div style={{
+                marginTop: 14,
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                font: `500 13px ${FONT}`, color: '#0f766e',
+              }}>
+                Start a consult
+                <ArrowRight size={14} strokeWidth={1.75} />
+              </div>
+            </div>
+          </button>
+
+          {/* Side tiles: horizontal cards, smaller images, denser */}
           {[
-            { image: '/video-consult.jpg',  title: 'Video consult',      sub: 'Private call with a doctor',       href: '/book' },
-            { image: '/find-doctors.jpg',    title: 'Find doctors',       sub: 'By city or specialty',             href: '/doctors' },
-            { image: '/my-records.jpg',      title: 'Your records',       sub: 'Visits and prescriptions',         href: '/appointments' },
-            { image: '/order-medicine.jpg',  title: 'Order medicine',     sub: 'Delivered to you',                 href: '/store' },
+            { image: '/find-doctors.jpg',   title: 'Find doctors',   sub: 'By city or specialty',     href: '/doctors' },
+            { image: '/my-records.jpg',     title: 'Your records',   sub: 'Visits and prescriptions', href: '/appointments' },
+            { image: '/order-medicine.jpg', title: 'Order medicine', sub: 'Delivered to you',         href: '/store' },
           ].map(tile => (
             <button
               key={tile.title}
+              className="lp-tile lp-tile--side"
               onClick={() => onGetCare?.(tile.href)}
-              style={{
-                background: '#fff', border: '1px solid rgba(15, 23, 42, 0.09)',
-                borderRadius: 16, padding: 16, cursor: 'pointer',
-                textAlign: 'left', fontFamily: FONT,
-                transition: 'border-color 160ms ease',
-              }}
-              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(15, 23, 42, 0.24)')}
-              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(15, 23, 42, 0.09)')}
             >
-              <div style={{
-                width: '100%', height: 148, borderRadius: 10,
-                overflow: 'hidden', background: '#eaf6f2', marginBottom: 16,
-              }}>
-                <img
-                  src={tile.image}
-                  alt={tile.title}
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-                />
+              <div className="lp-tile__media">
+                <img src={tile.image} alt={tile.title} />
               </div>
-              <div style={{ font: `600 16px ${FONT}`, color: '#0b3f3a' }}>{tile.title}</div>
-              <div style={{ font: `400 13px ${FONT}`, color: '#52736d', marginTop: 4 }}>{tile.sub}</div>
+              <div className="lp-tile__body">
+                <div style={{ font: `600 15px ${FONT}`, color: '#0b3f3a' }}>{tile.title}</div>
+                <div style={{ font: `400 13px ${FONT}`, color: '#52736d', marginTop: 2 }}>{tile.sub}</div>
+              </div>
             </button>
           ))}
         </div>
@@ -342,7 +416,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           letterSpacing: '-0.02em',
           color: '#0b3f3a', margin: '0 0 24px', maxWidth: 560,
         }}>
-          Tell us where it hurts &mdash; we route you from there
+          Point to where it hurts. We&rsquo;ll route you from there.
         </h2>
         <BodyMapHero
           onStartTriage={(hotspotId) => {
@@ -437,27 +511,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       </section>
       )}
 
-      {/* ============ TRUST STRIP ============ */}
-      <section style={{
-        display: 'flex', justifyContent: 'center', alignItems: 'center',
-        flexWrap: 'wrap', gap: 40,
-        padding: '24px 0', marginBottom: 72,
-        borderTop: '1px solid rgba(15, 23, 42, 0.09)',
-        borderBottom: '1px solid rgba(15, 23, 42, 0.09)',
-        font: `400 13px ${FONT}`, color: '#52736d',
-      }}>
-        {[
-          'Verified doctors',
-          'Encrypted records',
-          'No data sold',
-          '24/7 availability',
-        ].map(label => (
-          <div key={label} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <Check size={14} color="#0f766e" strokeWidth={1.75} />
-            <span>{label}</span>
-          </div>
-        ))}
-      </section>
+      {/* Trust strip removed in the design pass — it read as generic SaaS
+          filler (middle-dot checklist). Trust is now carried implicitly by
+          the signature TriageResultPreview card up top and the real reviews
+          section above. Less chrome, more product. */}
 
       {/* ============ FOOTER ============ */}
       <footer style={{
@@ -495,7 +552,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
           paddingTop: 20, borderTop: '1px solid rgba(15, 23, 42, 0.09)',
           font: `400 12px ${FONT}`, color: '#8aa39d',
         }}>
-          &copy; 2026 pulsecare &middot; Group 6 &middot; IT314 &middot; DA-IICT
+          &copy; 2026 pulsecare, made by Group 6 for IT314 at DA-IICT.
         </div>
       </footer>
     </PageTransition>
@@ -546,7 +603,10 @@ const TriageResultPreview: React.FC = () => (
       &ldquo;Sharp chest tightness after climbing stairs, started this morning. Short of breath.&rdquo;
     </p>
 
-    {/* Signature: the live urgency chip + verdict */}
+    {/* Signature: the live urgency chip + verdict.
+        The dot uses .lp-urgency-dot so it pulses ONCE after the hero lands
+        (keyframe is in the inline <style> at the top of the page). This is
+        the single orchestrated motion moment on the page. */}
     <div style={{
       background: '#fff9f0',
       border: '1px solid #f3d9a4',
@@ -554,11 +614,8 @@ const TriageResultPreview: React.FC = () => (
       padding: 16,
       marginBottom: 20,
     }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-        <span style={{
-          width: 8, height: 8, borderRadius: '50%',
-          background: '#d97706',
-        }} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+        <span className="lp-urgency-dot" aria-hidden="true" />
         <span style={{
           font: `600 12px ${FONT}`, color: '#92400e',
           letterSpacing: 0,
@@ -567,7 +624,7 @@ const TriageResultPreview: React.FC = () => (
         </span>
       </div>
       <div style={{ font: `400 13px/1.5 ${FONT}`, color: '#92400e' }}>
-        Chest + breathing together can be time-sensitive. Book a same-day slot below.
+        Chest and breathing together can be time-sensitive. Book a same-day slot below.
       </div>
     </div>
 
@@ -610,7 +667,7 @@ const TriageResultPreview: React.FC = () => (
           Dr. Robert Chen, FACC
         </div>
         <div style={{ font: `400 12px ${FONT}`, color: '#52736d', marginTop: 2 }}>
-          Asian Heart Institute &middot; Mumbai
+          Asian Heart Institute, Mumbai
         </div>
       </div>
       <div style={{
@@ -701,7 +758,7 @@ const HospitalPreviewModal: React.FC<{
       {hospital.address && (
         <div style={{ font: `400 13px ${FONT}`, color: '#52736d', marginBottom: 16 }}>
           {hospital.address}
-          {hospital.pincode ? ` — ${hospital.pincode}` : ''}
+          {hospital.pincode ? `, ${hospital.pincode}` : ''}
         </div>
       )}
 
