@@ -174,7 +174,11 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
         @media(max-width:1024px){.pd-zone{gap:40px}}
         @media(max-width:900px){.pd-zone{grid-template-columns:1fr;gap:36px}.pd-margin{border-left:0;padding-left:0;position:static}}
         @media(max-width:560px){.pd-lists{grid-template-columns:1fr;gap:28px}}
-        @keyframes pd-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+        /* "Live now" breath — justified motion: this is the single state
+           where we genuinely want the user's eye, so one slow pulse (4s,
+           opacity only) is honest, not decorative. Everything else still. */
+        @keyframes pd-live-breath{0%,100%{opacity:1}50%{opacity:.55}}
+        @media (prefers-reduced-motion: reduce){@keyframes pd-live-breath{0%,100%{opacity:1}}}
       `}</style>
 
       <div className="pd-wrap" style={{ color: '#0b3f3a', fontFamily: FONT }}>
@@ -187,7 +191,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
           gap: 24, flexWrap: 'wrap', marginBottom: 40,
         }}>
           <div>
-            <div style={{ ...eyebrow, marginBottom: 8 }}>Today &middot; {todayLabel}</div>
+            <div style={{ ...eyebrow, marginBottom: 8 }}>{todayLabel}</div>
             <h1 style={{
               font: `600 32px/1.1 ${FONT}`, letterSpacing: '-0.02em', margin: 0,
             }}>
@@ -239,7 +243,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                   </span>
                   <span style={{ width: 3, height: 3, borderRadius: '50%', background: '#cdddd7' }} />
                   <span style={{ font: `500 12px ${FONT}`, color: isAppointmentLive(next.slotAt, next.status) ? '#059669' : '#8aa39d' }}>
-                    {isAppointmentLive(next.slotAt, next.status) ? 'Live now · in session' : (formatTimeRelative(next.slotAt) || '')}
+                    {isAppointmentLive(next.slotAt, next.status) ? 'Live now, in session' : (formatTimeRelative(next.slotAt) || '')}
                   </span>
                 </div>
                 <div style={{
@@ -249,7 +253,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                   {next.doctorName}
                 </div>
                 <div style={{ font: `400 14px ${FONT}`, color: '#52736d' }}>
-                  {next.doctorSpecialty}{next.doctorHospital ? ` · ${next.doctorHospital}` : ''}
+                  {next.doctorSpecialty}{next.doctorHospital ? `, ${next.doctorHospital}` : ''}
                 </div>
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 12,
@@ -270,7 +274,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                     >
                       <span style={{
                         width: 8, height: 8, borderRadius: '50%',
-                        background: '#7ff0d4', animation: 'pd-pulse 1.5s infinite',
+                        background: '#7ff0d4', animation: 'pd-live-breath 4s ease-in-out infinite',
                       }} />
                       <Video size={16} strokeWidth={1.75} /> Join video call
                     </button>
@@ -301,20 +305,15 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                   <span style={{
-                    font: `600 12px ${FONT}`, color: '#b91c1c',
+                    font: `500 12px ${FONT}`, color: '#b91c1c',
                     backgroundColor: '#fef2f2', border: '1px solid #fecaca',
                     padding: '3px 10px', borderRadius: 9999,
                     display: 'inline-flex', alignItems: 'center', gap: 5,
                   }}>
-                    <AlertCircle size={13} /> Missed consultation
+                    <AlertCircle size={13} /> Missed
                   </span>
-                  <span style={{ width: 3, height: 3, borderRadius: '50%', background: '#fca5a5' }} />
                   <span style={{ font: `500 12px ${FONT}`, color: '#991b1b' }}>
-                    {formatAppointmentSlot(latestMissed.slotAt)}
-                  </span>
-                  <span style={{ width: 3, height: 3, borderRadius: '50%', background: '#fca5a5' }} />
-                  <span style={{ font: `500 12px ${FONT}`, color: '#7f1d1d' }}>
-                    {formatTimeRelative(latestMissed.slotAt)}
+                    {formatAppointmentSlot(latestMissed.slotAt)}, {formatTimeRelative(latestMissed.slotAt)}
                   </span>
                 </div>
                 <div style={{
@@ -324,14 +323,14 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                   {latestMissed.doctorName}
                 </div>
                 <div style={{ font: `400 14px ${FONT}`, color: '#52736d' }}>
-                  {latestMissed.doctorSpecialty}{latestMissed.doctorHospital ? ` · ${latestMissed.doctorHospital}` : ''}
+                  {latestMissed.doctorSpecialty}{latestMissed.doctorHospital ? `, ${latestMissed.doctorHospital}` : ''}
                 </div>
                 <div style={{
                   marginTop: 16, padding: '12px 16px', borderRadius: 10,
                   backgroundColor: '#fef2f2', border: '1px solid #fee2e2',
                   fontSize: '13px', color: '#991b1b', lineHeight: 1.5,
                 }}>
-                  The scheduled consultation window expired without attendance. Clinical care is important &mdash; please reschedule your visit or book another attending specialist.
+                  The consultation window closed without you joining. Reschedule, or book another specialist.
                 </div>
                 <div style={{
                   display: 'flex', alignItems: 'center', gap: 12,
@@ -386,7 +385,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                 <p style={{
                   font: `400 13px/1.5 ${FONT}`, color: '#52736d', margin: '0 0 16px',
                 }}>
-                  Start with a short triage &mdash; we classify urgency and recommend a specialty.
+                  Start with a short triage. We&rsquo;ll classify urgency and recommend a specialty.
                 </p>
                 <button
                   onClick={() => navigate('/book')}
@@ -429,16 +428,18 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                 <div style={{ ...eyebrow, marginBottom: 16 }}>Also coming up</div>
                 {upcoming.slice(1, 4).map(a => (
                   <div key={a.id} style={{
-                    display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                    display: 'flex', justifyContent: 'space-between', alignItems: 'baseline',
                     padding: '12px 0', borderBottom: '1px solid rgba(15, 23, 42, 0.09)',
-                    font: `400 13px ${FONT}`, color: '#52736d',
+                    font: `400 13px ${FONT}`, color: '#52736d', gap: 12,
                   }}>
-                    <span>
-                      <span style={{ color: '#0b3f3a', fontWeight: 500 }}>{formatAppointmentSlot(a.slotAt)}</span>
-                      &nbsp;·&nbsp; {a.doctorName}
+                    <span style={{ minWidth: 0, flex: 1 }}>
+                      <span style={{ color: '#0b3f3a', fontWeight: 500 }}>{a.doctorName}</span>
+                      <span style={{ display: 'block', color: '#8aa39d', fontSize: 12, marginTop: 2 }}>
+                        {formatAppointmentSlot(a.slotAt)}
+                      </span>
                     </span>
-                    <span style={{ color: '#8aa39d' }}>
-                      {a.consultationType === 'VIDEO' ? 'Video' : 'In-person'}
+                    <span style={{ color: '#8aa39d', fontSize: 12, flexShrink: 0 }}>
+                      {a.consultationType === 'VIDEO' ? 'Video' : 'In person'}
                     </span>
                   </div>
                 ))}
@@ -485,7 +486,7 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                       )}
                     </div>
                     <div style={{ font: `400 13px ${FONT}`, color: '#8aa39d' }}>
-                      {recentVisit.doctorSpecialty} · {formatAppointmentSlot(recentVisit.slotAt)}
+                      {recentVisit.doctorSpecialty}, {formatAppointmentSlot(recentVisit.slotAt)}
                     </div>
                     {recentVisit.status === 'COMPLETED' ? (
                       <button
@@ -521,16 +522,21 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
               </div>
             </div>
 
-            {/* Consultation AI Summaries & Clinical Records (Permanent Patient Archive) */}
+            {/* ===== Past consultations with AI-written summaries =====
+                The old version had four sparkle icons, a nested "LangGraph
+                AI Summary" pill, emoji labels, and a three-column
+                label-colon snapshot grid. It read as a product-demo of its
+                own features. New version: one sparkle on the section
+                header, the summary as prose, follow-up as a quiet line. */}
             <div style={{ height: 1, background: '#dde9e5', margin: '36px 0 26px' }} />
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-                <div style={{ ...eyebrow, display: 'inline-flex', alignItems: 'center', gap: 6, color: '#0f766e' }}>
-                  <Sparkles size={13} color="#0f766e" /> Consultation AI Summaries & Clinical Records
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14, gap: 12, flexWrap: 'wrap' }}>
+                <div style={{ ...eyebrow, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <Sparkles size={13} color="#0f766e" strokeWidth={1.75} /> Past consultations
                 </div>
                 {completedVisits.length > 0 && (
-                  <span style={{ font: `600 11px ${FONT}`, color: '#0f766e', backgroundColor: '#eaf6f2', padding: '2px 8px', borderRadius: 9999 }}>
-                    {completedVisits.length} Archival {completedVisits.length === 1 ? 'Record' : 'Records'}
+                  <span style={{ font: `400 12px ${FONT}`, color: '#8aa39d' }}>
+                    {completedVisits.length} {completedVisits.length === 1 ? 'visit' : 'visits'} with a summary
                   </span>
                 )}
               </div>
@@ -538,29 +544,25 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
               {completedVisits.length === 0 ? (
                 <div
                   style={{
-                    padding: '24px',
-                    background: '#fcfdfd',
-                    border: '1.5px dashed rgba(15, 23, 42, 0.16)',
+                    padding: '20px 22px',
+                    background: '#fff',
+                    border: '1px dashed rgba(15, 23, 42, 0.16)',
                     borderRadius: 16,
-                    textAlign: 'center',
                   }}
                 >
-                  <FileText size={28} color="#0f766e" style={{ margin: '0 auto 8px', opacity: 0.6 }} />
-                  <div style={{ font: `600 14px ${FONT}`, color: '#0b3f3a', marginBottom: 4 }}>
-                    Permanent AI Summaries Ready
+                  <div style={{ font: `600 15px ${FONT}`, color: '#0b3f3a', marginBottom: 4 }}>
+                    No completed video visits yet
                   </div>
-                  <p style={{ font: `400 12px/1.5 ${FONT}`, color: '#52736d', margin: 0 }}>
-                    When you conclude a video consultation with your clinician, an optimal LangGraph consultation summary,
-                    prescribed treatment actions, and follow-up instructions will be permanently preserved here for your healthcare history.
+                  <p style={{ font: `400 13px/1.5 ${FONT}`, color: '#52736d', margin: 0 }}>
+                    After a video consultation ends, an AI-written summary of what you
+                    and the doctor discussed will land here, alongside the prescribed
+                    plan and follow-up.
                   </p>
                 </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   {completedVisits.map(visit => {
                     const sess = completedSessions[visit.id];
-                    const chiefComplaint = sess?.summaryChiefComplaint || visit.chiefComplaint || 'Consultation follow-up';
-                    const advice = sess?.summaryDoctorAdvice || 'Review clinical guidance in full summary.';
-                    const actions = sess?.summaryPrescribedActions || 'Digital prescription issued.';
                     const followUp = sess?.summaryFollowUp || 'Routine follow-up in 7–10 days.';
 
                     const isAuditOrPlaceholderNote = Boolean(
@@ -569,197 +571,92 @@ export const PatientDashboard: React.FC<PatientDashboardProps> = ({ currentUser 
                           /^\[(OVERRIDE|ACCEPT|COMPLETE|START|NO_SHOW)(\]|\s)/.test(visit.notes))
                     );
 
-                    // Optimal consultation summary (strictly separated from appointment audit stamps & observations)
                     const wholeSummary =
                       sess?.summaryCommunication ||
                       (!isAuditOrPlaceholderNote && visit.notes ? visit.notes : '') ||
                       (sess?.summaryObservations && sess.summaryObservations.includes('\n\nClinical Observations')
                         ? sess.summaryObservations.split('\n\nClinical Observations')[0]
                         : '') ||
-                      `Video consultation completed between ${currentUser.fullName} and ${visit.doctorName}. Condition reviewed and clinical guidance recorded.`;
+                      `Video consultation between ${currentUser.fullName} and ${visit.doctorName}. Condition reviewed and clinical guidance recorded.`;
 
                     return (
                       <div
                         key={visit.id}
-                        className="pd-lift"
                         style={{
                           backgroundColor: '#ffffff',
                           border: '1px solid rgba(15, 23, 42, 0.09)',
-                          borderRadius: 16,
-                          padding: '20px 22px',
-                          boxShadow: '0 2px 8px rgba(11,63,58,.04)',
+                          borderRadius: 14,
+                          padding: '18px 20px',
                         }}
                       >
-                        {/* Header */}
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-                          <div>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                              <span style={{ font: `700 16px ${FONT}`, color: '#0b3f3a' }}>
-                                {visit.doctorName}
-                              </span>
-                              <span
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  gap: 4,
-                                  backgroundColor: '#eaf6f2',
-                                  color: '#0f766e',
-                                  fontSize: '11px',
-                                  fontWeight: 700,
-                                  padding: '2px 8px',
-                                  borderRadius: 9999,
-                                }}
-                              >
-                                <Sparkles size={11} /> AI Summary Ready
-                              </span>
+                        {/* Header: doctor + meta, no badges */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ font: `600 16px ${FONT}`, color: '#0b3f3a', letterSpacing: '-0.01em' }}>
+                              {visit.doctorName}
                             </div>
                             <div style={{ font: `400 13px ${FONT}`, color: '#52736d', marginTop: 2 }}>
-                              {visit.doctorSpecialty}{visit.doctorHospital ? ` · ${visit.doctorHospital}` : ''} · {formatSlot(visit.slotAt)}
+                              {visit.doctorSpecialty}
+                              {visit.doctorHospital ? `, ${visit.doctorHospital}` : ''}
                             </div>
                           </div>
-
-                          <span
-                            style={{
-                              fontSize: '11px',
-                              fontWeight: 600,
-                              color: '#52736d',
-                              backgroundColor: '#f1f5f9',
-                              padding: '3px 8px',
-                              borderRadius: 6,
-                            }}
-                          >
-                            {visit.consultationType === 'VIDEO' ? '🎥 Video Telehealth' : '🏥 In-person Visit'}
-                          </span>
-                        </div>
-
-                        {/* Whole Video Call Communication Summary Box */}
-                        <div
-                          style={{
-                            backgroundColor: '#f0fdf9',
-                            border: '1px solid rgba(15, 23, 42, 0.09)',
-                            borderRadius: '12px',
-                            padding: '14px 16px',
-                            marginBottom: '14px',
-                            boxShadow: '0 1px 4px rgba(15,118,110,0.04)',
-                          }}
-                        >
-                          <div
-                            style={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-between',
-                              marginBottom: '6px',
-                            }}
-                          >
-                            <span
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                fontSize: '12px',
-                                fontWeight: 700,
-                                color: '#0f766e',
-                              }}
-                            >
-                              <Sparkles size={14} color="#0f766e" /> Optimal Consultation Summary
-                            </span>
-                            <span
-                              style={{
-                                fontSize: '10px',
-                                fontWeight: 600,
-                                color: '#0f766e',
-                                backgroundColor: '#e6f7f2',
-                                padding: '1px 8px',
-                                borderRadius: '9999px',
-                              }}
-                            >
-                              LangGraph AI Summary
-                            </span>
-                          </div>
-                          <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: '#134e48', fontWeight: 500, whiteSpace: 'pre-line' }}>
-                            {wholeSummary}
-                          </p>
-                        </div>
-
-                        {/* Summary Snapshot */}
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
-                            gap: 12,
-                            padding: '12px 14px',
-                            backgroundColor: '#f8faf9',
-                            borderRadius: 12,
-                            border: '1px solid rgba(15, 23, 42, 0.09)',
-                            marginBottom: 14,
-                            fontSize: '12px',
-                          }}
-                        >
-                          <div>
-                            <strong style={{ color: '#0f766e', display: 'block', marginBottom: 2 }}>
-                              Chief Complaint:
-                            </strong>
-                            <span style={{ color: '#0b3f3a' }}>{chiefComplaint}</span>
-                          </div>
-                          <div>
-                            <strong style={{ color: '#0f766e', display: 'block', marginBottom: 2 }}>
-                              Doctor Advice:
-                            </strong>
-                            <span style={{ color: '#0b3f3a', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-                              {advice}
-                            </span>
-                          </div>
-                          <div>
-                            <strong style={{ color: '#0f766e', display: 'block', marginBottom: 2 }}>
-                              Prescribed Actions:
-                            </strong>
-                            <span style={{ color: '#0b3f3a', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-                              {actions}
+                          <div style={{
+                            display: 'inline-flex', alignItems: 'center', gap: 6,
+                            font: `400 12px ${FONT}`, color: '#8aa39d', flexShrink: 0,
+                          }}>
+                            {visit.consultationType === 'VIDEO' && <Video size={12} strokeWidth={1.75} />}
+                            <span>
+                              {visit.consultationType === 'VIDEO' ? 'Video call' : 'In person'} on {formatSlot(visit.slotAt)}
                             </span>
                           </div>
                         </div>
 
-                        {/* Follow up & Action buttons */}
+                        {/* The summary itself — prose, no chrome around it */}
+                        <p style={{
+                          margin: '0 0 14px',
+                          font: `400 14px/1.6 ${FONT}`,
+                          color: '#2d4b45',
+                          whiteSpace: 'pre-line',
+                          display: '-webkit-box',
+                          WebkitLineClamp: 4,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}>
+                          {wholeSummary}
+                        </p>
+
+                        {/* Follow-up + actions on one line */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                          <div style={{ fontSize: '11px', color: '#64748b' }}>
-                            <strong style={{ color: '#475569' }}>Follow-up:</strong> {followUp}
+                          <div style={{ font: `400 12px ${FONT}`, color: '#8aa39d' }}>
+                            Follow-up: <span style={{ color: '#52736d' }}>{followUp}</span>
                           </div>
                           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                             <button
                               onClick={() => setSelectedSummaryAppt(visit)}
-                              className="pd-lift"
                               style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 6,
-                                background: '#0f766e',
-                                color: '#ffffff',
-                                border: 'none',
-                                borderRadius: 9999,
-                                padding: '8px 16px',
-                                font: `600 12px ${FONT}`,
-                                cursor: 'pointer',
+                                display: 'inline-flex', alignItems: 'center', gap: 5,
+                                background: 'transparent', color: '#0b3f3a',
+                                border: '1px solid rgba(15, 23, 42, 0.14)',
+                                borderRadius: 10,
+                                padding: '7px 14px',
+                                font: `500 13px ${FONT}`, cursor: 'pointer',
+                                transition: 'border-color 160ms ease',
                               }}
+                              onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(15, 23, 42, 0.3)')}
+                              onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(15, 23, 42, 0.14)')}
                             >
-                              <FileText size={13} /> Full Report & Print
+                              Read full summary
                             </button>
                             <button
                               onClick={() => navigate('/prescriptions')}
-                              className="pd-lift"
                               style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 5,
-                                background: 'transparent',
-                                color: '#0b3f3a',
-                                border: '1px solid rgba(15, 23, 42, 0.09)',
-                                borderRadius: 9999,
-                                padding: '8px 14px',
-                                font: `600 12px ${FONT}`,
-                                cursor: 'pointer',
+                                display: 'inline-flex', alignItems: 'center', gap: 5,
+                                background: 'transparent', color: '#0f766e',
+                                border: 'none', padding: '7px 10px',
+                                font: `500 13px ${FONT}`, cursor: 'pointer',
                               }}
                             >
-                              <Pill size={13} color="#0f766e" /> Prescriptions
+                              <Pill size={13} strokeWidth={1.75} /> Prescription
                             </button>
                           </div>
                         </div>
