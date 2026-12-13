@@ -13,6 +13,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { authApi } from '../services/api';
 import { COMMON_SPECIALTIES, type Role, type User } from '../types';
 import { PageTransition } from '../motion/PageTransition';
@@ -23,6 +24,18 @@ import { HospitalAutocomplete } from './HospitalAutocomplete';
 import { validateStrongPassword } from '../utils/passwordValidator';
 import { validatePhoneNumber } from '../utils/phoneValidator';
 import { SHOW_SANDBOX_UI } from '../utils/sandboxUi';
+
+/* Single, consistent collapse animation for every field that appears only
+   on signup. Using one spec keeps the card grow/shrink feeling coherent
+   instead of a dozen slightly-different timings. */
+const COLLAPSE_EASE = [0.22, 1, 0.36, 1] as const;
+const collapseMotion = {
+  initial: { height: 0, opacity: 0 },
+  animate: { height: 'auto' as const, opacity: 1 },
+  exit: { height: 0, opacity: 0 },
+  transition: { duration: 0.28, ease: COLLAPSE_EASE },
+  style: { overflow: 'hidden' },
+};
 
 interface AuthPageProps {
   onLoginSuccess: (user: User, token: string) => void;
@@ -244,18 +257,21 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
           </Link>
         </div>
 
-        {/* Main Container - Centered Single Form Card */}
+        {/* Main container — constant padding so only the card's height
+            animates when the user toggles, never the shell around it. */}
         <div
           style={{
             flex: 1,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: isLogin ? '8px 16px 14px 16px' : '20px 20px 48px 20px',
+            padding: '20px 20px 48px 20px',
             boxSizing: 'border-box',
           }}
         >
-          <div
+          <motion.div
+            layout
+            transition={{ duration: 0.28, ease: COLLAPSE_EASE }}
             style={{
               maxWidth: '460px',
               width: '100%',
@@ -263,12 +279,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
               borderRadius: '20px',
               boxShadow: '0 10px 24px rgba(20, 60, 55, 0.10)',
               border: '1px solid rgba(15, 23, 42, 0.09)',
-              padding: isLogin ? '26px 32px 20px 32px' : '36px 32px',
+              padding: '32px 32px 24px 32px',
               boxSizing: 'border-box',
+              overflow: 'hidden',
             }}
           >
             {/* Logo & Header */}
-            <div style={{ textAlign: 'center', marginBottom: isLogin ? '18px' : '24px' }}>
+            <div style={{ textAlign: 'center', marginBottom: '22px' }}>
               <div
                 style={{
                   display: 'inline-flex',
@@ -317,7 +334,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
               </p>
             </div>
 
-            {/* Toggle Switch */}
+            {/* Toggle switch — the active white pill slides between the two
+                tabs via a shared layoutId, so the thumb glides instead of
+                snapping. Text colour transitions separately. */}
             <div
               style={{
                 display: 'flex',
@@ -325,48 +344,53 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                 borderRadius: '12px',
                 padding: '4px',
                 marginBottom: '26px',
+                position: 'relative',
               }}
             >
-              <button
-                type="button"
-                onClick={() => switchMode(true)}
-                style={{
-                  flex: 1,
-                  padding: '9px',
-                  borderRadius: '9px',
-                  border: 'none',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  backgroundColor: isLogin ? '#ffffff' : 'transparent',
-                  color: isLogin ? '#0b3f3a' : '#52736d',
-                  boxShadow: isLogin ? '0 2px 8px rgba(20, 60, 55, 0.08)' : 'none',
-                  transition: 'all 0.2s ease',
-                  fontFamily: "'Space Grotesk', sans-serif",
-                }}
-              >
-                Sign in
-              </button>
-              <button
-                type="button"
-                onClick={() => switchMode(false)}
-                style={{
-                  flex: 1,
-                  padding: '9px',
-                  borderRadius: '9px',
-                  border: 'none',
-                  fontSize: '14px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  backgroundColor: !isLogin ? '#ffffff' : 'transparent',
-                  color: !isLogin ? '#0b3f3a' : '#52736d',
-                  boxShadow: !isLogin ? '0 2px 8px rgba(20, 60, 55, 0.08)' : 'none',
-                  transition: 'all 0.2s ease',
-                  fontFamily: "'Space Grotesk', sans-serif",
-                }}
-              >
-                Create account
-              </button>
+              {([
+                { mode: true, label: 'Sign in' },
+                { mode: false, label: 'Create account' },
+              ] as const).map(({ mode, label }) => {
+                const active = isLogin === mode;
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    onClick={() => switchMode(mode)}
+                    style={{
+                      flex: 1,
+                      padding: '9px',
+                      border: 'none',
+                      fontSize: '14px',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      backgroundColor: 'transparent',
+                      color: active ? '#0b3f3a' : '#52736d',
+                      transition: 'color 0.22s ease',
+                      fontFamily: "'Space Grotesk', sans-serif",
+                      position: 'relative',
+                      zIndex: 1,
+                    }}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="auth-toggle-thumb"
+                        aria-hidden="true"
+                        style={{
+                          position: 'absolute',
+                          inset: 0,
+                          backgroundColor: '#ffffff',
+                          borderRadius: '9px',
+                          boxShadow: '0 2px 8px rgba(20, 60, 55, 0.08)',
+                          zIndex: -1,
+                        }}
+                        transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.7 }}
+                      />
+                    )}
+                    {label}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Error Message */}
@@ -412,78 +436,87 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
             )}
 
             <form onSubmit={handleSubmit}>
-              {/* Role picker — shown on signup only. Selected border uses the
-                  app's teal primary, matching every other selected state. */}
-              {!isLogin && (
-                <div style={{ marginBottom: '20px' }}>
-                  <label
-                    style={{
-                      display: 'block',
-                      fontSize: '13px',
-                      fontWeight: 500,
-                      color: '#0b3f3a',
-                      marginBottom: '8px',
-                    }}
-                  >
-                    Which one are you?
-                  </label>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                    <div
-                      onClick={() => setRole('PATIENT')}
-                      style={{
-                        padding: '12px 14px',
-                        borderRadius: '12px',
-                        border: `1.5px solid ${role === 'PATIENT' ? '#0f766e' : 'rgba(15, 23, 42, 0.09)'}`,
-                        backgroundColor: role === 'PATIENT' ? '#f0faf7' : '#ffffff',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        transition: 'border-color 0.15s ease, background-color 0.15s ease',
-                      }}
-                    >
-                      <UserIcon size={16} color={role === 'PATIENT' ? '#0f766e' : '#8aa39d'} />
-                      <div>
-                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>Patient</div>
-                        <div style={{ fontSize: '12px', color: '#52736d' }}>Looking for care</div>
+              {/* Role picker — shown on signup only, with a smooth collapse
+                  so switching between Sign in and Create account grows and
+                  shrinks the card instead of snapping to a new height. */}
+              <AnimatePresence initial={false}>
+                {!isLogin && (
+                  <motion.div key="role" {...collapseMotion}>
+                    <div style={{ paddingBottom: '20px' }}>
+                      <label
+                        style={{
+                          display: 'block',
+                          fontSize: '13px',
+                          fontWeight: 500,
+                          color: '#0b3f3a',
+                          marginBottom: '8px',
+                        }}
+                      >
+                        Which one are you?
+                      </label>
+                      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+                        <div
+                          onClick={() => setRole('PATIENT')}
+                          style={{
+                            padding: '12px 14px',
+                            borderRadius: '12px',
+                            border: `1.5px solid ${role === 'PATIENT' ? '#0f766e' : 'rgba(15, 23, 42, 0.09)'}`,
+                            backgroundColor: role === 'PATIENT' ? '#f0faf7' : '#ffffff',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            transition: 'border-color 0.15s ease, background-color 0.15s ease',
+                          }}
+                        >
+                          <UserIcon size={16} color={role === 'PATIENT' ? '#0f766e' : '#8aa39d'} />
+                          <div>
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>Patient</div>
+                            <div style={{ fontSize: '12px', color: '#52736d' }}>Looking for care</div>
+                          </div>
+                        </div>
+
+                        <div
+                          onClick={() => setRole('DOCTOR')}
+                          style={{
+                            padding: '12px 14px',
+                            borderRadius: '12px',
+                            border: `1.5px solid ${role === 'DOCTOR' ? '#0f766e' : 'rgba(15, 23, 42, 0.09)'}`,
+                            backgroundColor: role === 'DOCTOR' ? '#f0faf7' : '#ffffff',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '10px',
+                            transition: 'border-color 0.15s ease, background-color 0.15s ease',
+                          }}
+                        >
+                          <Stethoscope size={16} color={role === 'DOCTOR' ? '#0f766e' : '#8aa39d'} />
+                          <div>
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>Doctor</div>
+                            <div style={{ fontSize: '12px', color: '#52736d' }}>Seeing patients</div>
+                          </div>
+                        </div>
                       </div>
                     </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-                    <div
-                      onClick={() => setRole('DOCTOR')}
-                      style={{
-                        padding: '12px 14px',
-                        borderRadius: '12px',
-                        border: `1.5px solid ${role === 'DOCTOR' ? '#0f766e' : 'rgba(15, 23, 42, 0.09)'}`,
-                        backgroundColor: role === 'DOCTOR' ? '#f0faf7' : '#ffffff',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '10px',
-                        transition: 'border-color 0.15s ease, background-color 0.15s ease',
-                      }}
-                    >
-                      <Stethoscope size={16} color={role === 'DOCTOR' ? '#0f766e' : '#8aa39d'} />
-                      <div>
-                        <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>Doctor</div>
-                        <div style={{ fontSize: '12px', color: '#52736d' }}>Seeing patients</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {!isLogin && (
-                <WaveInput
-                  id="fullName"
-                  label="Full name"
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={setFullName}
-                  icon={<UserIcon size={17} color="#0f766e" />}
-                />
-              )}
+              <AnimatePresence initial={false}>
+                {!isLogin && (
+                  <motion.div key="fullName" {...collapseMotion}>
+                    <WaveInput
+                      id="fullName"
+                      label="Full name"
+                      type="text"
+                      required
+                      value={fullName}
+                      onChange={setFullName}
+                      icon={<UserIcon size={17} color="#0f766e" />}
+                    />
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               <WaveInput
                 id="email"
@@ -495,91 +528,107 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                 icon={<Mail size={17} color="#0f766e" />}
               />
 
-              {!isLogin && (
-                <WaveInput
-                  id="phone"
-                  label="Phone (optional)"
-                  type="tel"
-                  value={phone}
-                  onChange={setPhone}
-                  icon={<Phone size={17} color="#0f766e" />}
-                />
-              )}
-
-              {/* Extra fields a doctor needs — mint card to group them visibly
-                  without an all-caps tracked eyebrow label. */}
-              {!isLogin && role === 'DOCTOR' && (
-                <div style={{
-                  padding: '16px 14px 4px', borderRadius: 14,
-                  border: '1px solid rgba(15, 23, 42, 0.09)', background: '#f3faf8',
-                  marginBottom: 16,
-                }}>
-                  <div style={{
-                    fontSize: 13, fontWeight: 500, color: '#0f766e',
-                    marginBottom: 12,
-                    letterSpacing: 0,
-                  }}>
-                    A few things for your doctor profile
-                  </div>
-
-                  <div style={{ marginBottom: 12 }}>
-                    <label style={{ display: 'block', fontSize: 12, fontWeight: 500, color: '#5e7b76', marginBottom: 6 }}>
-                      Specialty
-                    </label>
-                    <CustomSelect
-                      value={specialty}
-                      onChange={setSpecialty}
-                      options={COMMON_SPECIALTIES.map(s => ({ value: s, label: s }))}
-                      placeholder="Select your specialty"
-                      variant="input"
+              <AnimatePresence initial={false}>
+                {!isLogin && (
+                  <motion.div key="phone" {...collapseMotion}>
+                    <WaveInput
+                      id="phone"
+                      label="Phone (optional)"
+                      type="tel"
+                      value={phone}
+                      onChange={setPhone}
+                      icon={<Phone size={17} color="#0f766e" />}
                     />
-                  </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
-                  <HospitalAutocomplete
-                    id="hospital"
-                    value={hospitalName}
-                    onChange={(name, pickedId) => {
-                      setHospitalName(name);
-                      setHospitalId(pickedId);
-                    }}
-                  />
+              {/* Extra fields a doctor needs — appears when a signup user
+                  picks the Doctor role, with a smooth height collapse so
+                  swapping Patient ↔ Doctor doesn't make the card jump. */}
+              <AnimatePresence initial={false}>
+                {!isLogin && role === 'DOCTOR' && (
+                  <motion.div key="doctor-fields" {...collapseMotion}>
+                    <div style={{
+                      padding: '16px 14px 4px', borderRadius: 14,
+                      border: '1px solid rgba(15, 23, 42, 0.09)', background: '#f3faf8',
+                      marginBottom: 16,
+                    }}>
+                      <div style={{
+                        fontSize: 13, fontWeight: 500, color: '#0f766e',
+                        marginBottom: 12,
+                        letterSpacing: 0,
+                      }}>
+                        A few things for your doctor profile
+                      </div>
 
-                  <WaveInput
-                    id="registration"
-                    label="Medical registration number"
-                    type="text"
-                    required
-                    value={registrationNumber}
-                    onChange={setRegistrationNumber}
-                    icon={<FileText size={17} color="#0f766e" />}
-                  />
+                      <div style={{ marginBottom: 12 }}>
+                        <label style={{ display: 'block', fontSize: 12, fontWeight: 500, color: '#5e7b76', marginBottom: 6 }}>
+                          Specialty
+                        </label>
+                        <CustomSelect
+                          value={specialty}
+                          onChange={setSpecialty}
+                          options={COMMON_SPECIALTIES.map(s => ({ value: s, label: s }))}
+                          placeholder="Select your specialty"
+                          variant="input"
+                        />
+                      </div>
 
-                  <div style={{
-                    marginTop: 4, padding: '10px 12px',
-                    background: '#fff', border: '1px solid rgba(15, 23, 42, 0.09)',
-                    borderRadius: 10, fontSize: 12, color: '#5e7b76', lineHeight: 1.5,
-                  }}>
-                    An admin reviews doctor accounts before you show up in patient search.
-                    You can sign in right after signing up to track your verification status.
-                  </div>
-                </div>
-              )}
+                      <HospitalAutocomplete
+                        id="hospital"
+                        value={hospitalName}
+                        onChange={(name, pickedId) => {
+                          setHospitalName(name);
+                          setHospitalId(pickedId);
+                        }}
+                      />
+
+                      <WaveInput
+                        id="registration"
+                        label="Medical registration number"
+                        type="text"
+                        required
+                        value={registrationNumber}
+                        onChange={setRegistrationNumber}
+                        icon={<FileText size={17} color="#0f766e" />}
+                      />
+
+                      <div style={{
+                        marginTop: 4, padding: '10px 12px',
+                        background: '#fff', border: '1px solid rgba(15, 23, 42, 0.09)',
+                        borderRadius: 10, fontSize: 12, color: '#5e7b76', lineHeight: 1.5,
+                      }}>
+                        An admin reviews doctor accounts before you show up in patient search.
+                        You can sign in right after signing up to track your verification status.
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
 
               {/* Password Field */}
               <div style={{ marginBottom: '8px' }}>
-                {isLogin && (
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '-6px' }}>
-                    <Link
-                      to="/auth/forgot-password"
-                      style={{ fontSize: '12px', color: '#0f766e', textDecoration: 'none', fontWeight: 600 }}
+                <AnimatePresence initial={false}>
+                  {isLogin && (
+                    <motion.div
+                      key="forgot"
+                      {...collapseMotion}
                     >
-                      Forgot password?
-                    </Link>
-                  </div>
-                )}
+                      <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '-6px' }}>
+                        <Link
+                          to="/auth/forgot-password"
+                          style={{ fontSize: '12px', color: '#0f766e', textDecoration: 'none', fontWeight: 600 }}
+                        >
+                          Forgot password?
+                        </Link>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
                 <WaveInput
                   id="password"
-                  label={isLogin ? 'Password' : 'Password'}
+                  label="Password"
                   type={showPassword ? 'text' : 'password'}
                   required
                   value={password}
@@ -603,7 +652,13 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                     </button>
                   }
                 />
-                {!isLogin && <PasswordStrengthMeter password={password} />}
+                <AnimatePresence initial={false}>
+                  {!isLogin && (
+                    <motion.div key="strength" {...collapseMotion}>
+                      <PasswordStrengthMeter password={password} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Submit Button */}
@@ -733,7 +788,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
               </div>
               </>)}
             </form>
-          </div>
+          </motion.div>
         </div>
       </div>
     </PageTransition>
