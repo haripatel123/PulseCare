@@ -106,7 +106,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
         const normalizedEmail = email.trim().toLowerCase();
         const data = await authApi.login(normalizedEmail, password);
         authApi.saveAuth(data);
-        setSuccessMsg('Authentication successful! Redirecting...');
+        setSuccessMsg('Signed in. Taking you in…');
         setTimeout(() => {
           onLoginSuccess(data.user, data.accessToken);
           navigate(landingFor(data.user.role));
@@ -144,7 +144,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
         });
 
         authApi.saveAuth(data);
-        setSuccessMsg('Account created successfully! Redirecting to dashboard...');
+        setSuccessMsg('Account created. Taking you in…');
         setTimeout(() => {
           onLoginSuccess(data.user, data.accessToken);
           navigate(landingFor(data.user.role));
@@ -168,7 +168,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
     try {
       const data = await authApi.login(demoEmail, demoPass);
       authApi.saveAuth(data);
-      setSuccessMsg(`Welcome, ${data.user.fullName}! Entering demo mode...`);
+      setSuccessMsg(`Welcome, ${data.user.fullName.split(' ')[0]}. Taking you in…`);
       setTimeout(() => {
         onLoginSuccess(data.user, data.accessToken);
         navigate(landingFor(demoRole));
@@ -240,7 +240,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
             }}
           >
             <ArrowLeft size={16} />
-            Back to Home
+            Back to home
           </Link>
         </div>
 
@@ -301,19 +301,19 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
               <h1
                 style={{
                   fontSize: '26px',
-                  fontWeight: 700,
+                  fontWeight: 600,
                   color: '#0b3f3a',
                   margin: '0 0 6px 0',
-                  letterSpacing: '-0.02em',
+                  letterSpacing: '-0.025em',
                   lineHeight: 1.1,
                 }}
               >
-                {isLogin ? 'Sign In to pulsecare' : 'Create an Account'}
+                {isLogin ? 'Welcome back' : 'Create your account'}
               </h1>
               <p style={{ fontSize: '14px', color: '#52736d', margin: 0, lineHeight: 1.5 }}>
                 {isLogin
-                  ? 'Enter your credentials to access your health portal'
-                  : 'Get started with smart healthcare triage & consultations'}
+                  ? 'Sign in to pick up where you left off.'
+                  : 'A few details and you can book your first visit.'}
               </p>
             </div>
 
@@ -345,7 +345,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                   fontFamily: "'Space Grotesk', sans-serif",
                 }}
               >
-                Sign In
+                Sign in
               </button>
               <button
                 type="button"
@@ -365,7 +365,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                   fontFamily: "'Space Grotesk', sans-serif",
                 }}
               >
-                Create Account
+                Create account
               </button>
             </div>
 
@@ -412,71 +412,71 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
             )}
 
             <form onSubmit={handleSubmit}>
-              {/* Role Selection (Only shown when Creating Account) */}
+              {/* Role picker — shown on signup only. Selected border uses the
+                  app's teal primary, matching every other selected state. */}
               {!isLogin && (
                 <div style={{ marginBottom: '20px' }}>
                   <label
                     style={{
                       display: 'block',
                       fontSize: '13px',
-                      fontWeight: 600,
+                      fontWeight: 500,
                       color: '#0b3f3a',
                       marginBottom: '8px',
                     }}
                   >
-                    I am registering as:
+                    Which one are you?
                   </label>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                     <div
                       onClick={() => setRole('PATIENT')}
                       style={{
-                        padding: '10px 12px',
-                        borderRadius: '14px',
-                        border: `1.5px solid ${role === 'PATIENT' ? '#334155' : 'rgba(15, 23, 42, 0.09)'}`,
-                        backgroundColor: role === 'PATIENT' ? '#f8fafc' : '#ffffff',
+                        padding: '12px 14px',
+                        borderRadius: '12px',
+                        border: `1.5px solid ${role === 'PATIENT' ? '#0f766e' : 'rgba(15, 23, 42, 0.09)'}`,
+                        backgroundColor: role === 'PATIENT' ? '#f0faf7' : '#ffffff',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '8px',
-                        transition: 'all 0.15s ease',
+                        gap: '10px',
+                        transition: 'border-color 0.15s ease, background-color 0.15s ease',
                       }}
                     >
                       <UserIcon size={16} color={role === 'PATIENT' ? '#0f766e' : '#8aa39d'} />
                       <div>
                         <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>Patient</div>
-                        <div style={{ fontSize: '11px', color: '#52736d' }}>Seek medical care</div>
+                        <div style={{ fontSize: '12px', color: '#52736d' }}>Looking for care</div>
                       </div>
                     </div>
 
                     <div
                       onClick={() => setRole('DOCTOR')}
                       style={{
-                        padding: '10px 12px',
-                        borderRadius: '14px',
-                        border: `1.5px solid ${role === 'DOCTOR' ? '#334155' : 'rgba(15, 23, 42, 0.09)'}`,
-                        backgroundColor: role === 'DOCTOR' ? '#f8fafc' : '#ffffff',
+                        padding: '12px 14px',
+                        borderRadius: '12px',
+                        border: `1.5px solid ${role === 'DOCTOR' ? '#0f766e' : 'rgba(15, 23, 42, 0.09)'}`,
+                        backgroundColor: role === 'DOCTOR' ? '#f0faf7' : '#ffffff',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '8px',
-                        transition: 'all 0.15s ease',
+                        gap: '10px',
+                        transition: 'border-color 0.15s ease, background-color 0.15s ease',
                       }}
                     >
                       <Stethoscope size={16} color={role === 'DOCTOR' ? '#0f766e' : '#8aa39d'} />
                       <div>
                         <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>Doctor</div>
-                        <div style={{ fontSize: '11px', color: '#52736d' }}>Clinical provider</div>
+                        <div style={{ fontSize: '12px', color: '#52736d' }}>Seeing patients</div>
                       </div>
                     </div>
                   </div>
                 </div>
               )}
 
-              {/* Full Name Field (Registration only) */}
               {!isLogin && (
                 <WaveInput
                   id="fullName"
-                  label="Full Legal Name"
+                  label="Full name"
                   type="text"
                   required
                   value={fullName}
@@ -485,10 +485,9 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                 />
               )}
 
-              {/* Email Field */}
               <WaveInput
                 id="email"
-                label="Email Address"
+                label="Email"
                 type="email"
                 required
                 value={email}
@@ -496,11 +495,10 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                 icon={<Mail size={17} color="#0f766e" />}
               />
 
-              {/* Phone Field (Optional, Registration only) */}
               {!isLogin && (
                 <WaveInput
                   id="phone"
-                  label="Phone Number (Optional)"
+                  label="Phone (optional)"
                   type="tel"
                   value={phone}
                   onChange={setPhone}
@@ -508,23 +506,24 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                 />
               )}
 
-              {/* Doctor-specific fields (Registration + role=DOCTOR) */}
+              {/* Extra fields a doctor needs — mint card to group them visibly
+                  without an all-caps tracked eyebrow label. */}
               {!isLogin && role === 'DOCTOR' && (
                 <div style={{
-                  padding: '14px 14px 2px', borderRadius: 14,
+                  padding: '16px 14px 4px', borderRadius: 14,
                   border: '1px solid rgba(15, 23, 42, 0.09)', background: '#f3faf8',
                   marginBottom: 16,
                 }}>
                   <div style={{
-                    fontSize: 12, fontWeight: 700, color: '#0f766e',
-                    textTransform: 'uppercase', letterSpacing: '0.04em',
-                    marginBottom: 10,
+                    fontSize: 13, fontWeight: 500, color: '#0f766e',
+                    marginBottom: 12,
+                    letterSpacing: 0,
                   }}>
-                    Clinical details
+                    A few things for your doctor profile
                   </div>
 
                   <div style={{ marginBottom: 12 }}>
-                    <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#5e7b76', marginBottom: 6 }}>
+                    <label style={{ display: 'block', fontSize: 12, fontWeight: 500, color: '#5e7b76', marginBottom: 6 }}>
                       Specialty
                     </label>
                     <CustomSelect
@@ -556,12 +555,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                   />
 
                   <div style={{
-                    marginTop: 2, padding: '8px 10px',
+                    marginTop: 4, padding: '10px 12px',
                     background: '#fff', border: '1px solid rgba(15, 23, 42, 0.09)',
-                    borderRadius: 10, fontSize: 11, color: '#5e7b76', lineHeight: 1.4,
+                    borderRadius: 10, fontSize: 12, color: '#5e7b76', lineHeight: 1.5,
                   }}>
-                    Doctor accounts are reviewed by an admin before they appear in patient search.
-                    You can log in right after signing up to track your verification status.
+                    An admin reviews doctor accounts before you show up in patient search.
+                    You can sign in right after signing up to track your verification status.
                   </div>
                 </div>
               )}
@@ -636,22 +635,22 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                 }}
               >
                 {loading
-                  ? 'Processing...'
+                  ? 'One moment…'
                   : isLogin
-                  ? 'Sign In to pulsecare'
-                  : 'Create pulsecare Account'}
+                  ? 'Sign in'
+                  : 'Create account'}
               </button>
 
               {/* Alternate switch text */}
               <div style={{ textAlign: 'center', marginTop: '20px', fontSize: '13px', color: '#52736d' }}>
                 {isLogin ? (
                   <>
-                    Don&apos;t have an account yet?{' '}
+                    New here?{' '}
                     <span
                       onClick={() => switchMode(false)}
                       style={{ color: '#ff6b5b', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
                     >
-                      Register now
+                      Create an account
                     </span>
                   </>
                 ) : (
@@ -661,7 +660,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                       onClick={() => switchMode(true)}
                       style={{ color: '#ff6b5b', fontWeight: 600, cursor: 'pointer', textDecoration: 'underline' }}
                     >
-                      Sign in here
+                      Sign in
                     </span>
                   </>
                 )}
@@ -677,8 +676,8 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                   textAlign: 'center',
                 }}
               >
-                <div style={{ fontSize: '11px', fontWeight: 600, color: '#8aa39d', marginBottom: '10px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Quick 1-Click Demo
+                <div style={{ fontSize: '12px', fontWeight: 500, color: '#8aa39d', marginBottom: '10px', letterSpacing: 0 }}>
+                  Or try a demo account
                 </div>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
                   <button
@@ -687,12 +686,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                     disabled={loading}
                     className="hover-lift"
                     style={{
-                      padding: '8px 12px',
+                      padding: '9px 12px',
                       borderRadius: '10px',
                       backgroundColor: '#eaf6f2',
                       border: '1px solid rgba(15, 23, 42, 0.09)',
-                      fontSize: '12px',
-                      fontWeight: 600,
+                      fontSize: '13px',
+                      fontWeight: 500,
                       color: '#0b3f3a',
                       cursor: 'pointer',
                       display: 'flex',
@@ -703,7 +702,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                     }}
                   >
                     <UserIcon size={13} color="#0f766e" />
-                    Patient Demo
+                    As a patient
                   </button>
 
                   <button
@@ -712,12 +711,12 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                     disabled={loading}
                     className="hover-lift"
                     style={{
-                      padding: '8px 12px',
+                      padding: '9px 12px',
                       borderRadius: '10px',
                       backgroundColor: '#eaf6f2',
                       border: '1px solid rgba(15, 23, 42, 0.09)',
-                      fontSize: '12px',
-                      fontWeight: 600,
+                      fontSize: '13px',
+                      fontWeight: 500,
                       color: '#0b3f3a',
                       cursor: 'pointer',
                       display: 'flex',
@@ -728,7 +727,7 @@ export const AuthPage: React.FC<AuthPageProps> = ({ onLoginSuccess, currentUser 
                     }}
                   >
                     <Stethoscope size={13} color="#0f766e" />
-                    Doctor Demo
+                    As a doctor
                   </button>
                 </div>
               </div>
