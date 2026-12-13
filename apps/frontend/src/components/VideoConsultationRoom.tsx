@@ -160,10 +160,11 @@ function createFallbackStream(label: string, role: string): MediaStream {
     ctx.fillStyle = '#ffffff';
     ctx.fillText(label || 'Consultation Participant', canvas.width / 2, canvas.height / 2 + 40);
 
-    // Telehealth status badge
+    // Participant role / status line (drawn onto the camera-off placeholder)
     ctx.font = '12px Inter, sans-serif';
     ctx.fillStyle = '#74a79c';
-    ctx.fillText(`${role.toUpperCase()} · LIVE TELEHEALTH`, canvas.width / 2, canvas.height / 2 + 64);
+    const roleLabel = role.charAt(0).toUpperCase() + role.slice(1).toLowerCase();
+    ctx.fillText(`${roleLabel} in live consultation`, canvas.width / 2, canvas.height / 2 + 64);
 
     animId = requestAnimationFrame(draw);
   };
@@ -1921,12 +1922,12 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
           {countdownRemaining !== null && countdownRemaining > 0 && (
             <div
               style={{
-                background: 'linear-gradient(135deg, #065f46 0%, #047857 50%, #0d9488 100%)',
+                background: '#0f766e',
                 color: '#ffffff',
                 borderRadius: '18px',
                 padding: '24px 20px',
                 marginBottom: '24px',
-                boxShadow: '0 8px 24px rgba(4, 120, 87, 0.25)',
+                textAlign: 'center',
               }}
             >
               <div
@@ -1935,24 +1936,23 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '8px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  opacity: 0.9,
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  opacity: 0.88,
                   marginBottom: '10px',
-                  textTransform: 'uppercase',
+                  letterSpacing: 0,
                 }}
               >
-                <Clock size={16} />
+                <Clock size={14} strokeWidth={1.75} />
                 <span>Room unlocks in</span>
               </div>
               <div
                 style={{
-                  fontSize: '38px',
-                  fontWeight: 800,
-                  letterSpacing: '3px',
-                  fontFamily: 'monospace',
-                  textShadow: '0 2px 10px rgba(0,0,0,0.2)',
+                  fontSize: '40px',
+                  fontWeight: 600,
+                  fontVariantNumeric: 'tabular-nums',
+                  lineHeight: 1,
+                  letterSpacing: '-0.015em',
                 }}
               >
                 {(() => {
@@ -1967,24 +1967,19 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
               </div>
               <div
                 style={{
-                  display: 'flex',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  justifyContent: 'center',
                   gap: '8px',
                   fontSize: '12px',
-                  marginTop: '12px',
-                  backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                  padding: '6px 14px',
-                  borderRadius: '9999px',
-                  width: 'fit-content',
-                  margin: '12px auto 0',
+                  marginTop: '16px',
+                  opacity: 0.85,
                 }}
               >
-                <Radio size={14} color="#a7f3d0" />
+                <Radio size={13} color="#a7f3d0" strokeWidth={1.75} />
                 <span>
                   {appointment?.status === 'BOOKED'
-                    ? 'Waiting for clinician confirmation · Chime alert ready'
-                    : 'Auto-opens 15 min before scheduled slot · Chime alert enabled'}
+                    ? 'Waiting for the doctor to confirm. We’ll chime when the room opens.'
+                    : 'Opens 15 minutes before your slot. We’ll chime when it’s ready.'}
                 </span>
               </div>
             </div>
@@ -2299,36 +2294,31 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
               <ShieldCheck size={26} />
             </div>
             <div>
-              <span
+              <div
                 style={{
-                  display: 'inline-block',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
+                  fontSize: '12px',
+                  fontWeight: 500,
                   color: '#0f766e',
-                  backgroundColor: '#eaf6f2',
-                  padding: '3px 10px',
-                  borderRadius: '9999px',
+                  letterSpacing: 0,
                   marginBottom: '4px',
                 }}
               >
-                Telehealth Privacy & Consent
-              </span>
+                Privacy and consent
+              </div>
               <h1
                 id="telehealth-consent-title"
-                style={{ fontSize: '22px', fontWeight: 700, color: '#0b3f3a', margin: 0 }}
+                style={{ fontSize: '22px', fontWeight: 600, color: '#0b3f3a', margin: 0, letterSpacing: '-0.015em' }}
               >
-                Before Joining Your Video Consultation
+                Before you join
               </h1>
             </div>
           </div>
 
           <p style={{ fontSize: '14px', color: '#52736d', lineHeight: 1.6, marginBottom: '20px' }}>
-            You are about to join a live telehealth consultation with{' '}
-            <strong style={{ color: '#0b3f3a' }}>{peerDisplayName}</strong> (Room{' '}
-            <strong style={{ color: '#0f766e' }}>{session.roomId}</strong>). Please review and confirm the
-            following before camera and microphone capture begins:
+            You&rsquo;re about to join a live video consultation with{' '}
+            <strong style={{ color: '#0b3f3a' }}>{peerDisplayName}</strong> in room{' '}
+            <strong style={{ color: '#0f766e' }}>{session.roomId}</strong>. A quick check before the camera
+            and microphone turn on:
           </p>
 
           <div
@@ -2348,22 +2338,22 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
               <Video size={17} color="#0f766e" style={{ marginTop: '2px', flexShrink: 0 }} />
               <span>
-                <strong>Camera & Microphone Access:</strong> Your browser will request audio and video access
-                for encrypted peer-to-peer WebRTC communication.
+                <strong>Camera and microphone.</strong> Your browser will ask for access so the doctor and
+                you can see and hear each other over an encrypted connection.
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
               <FileText size={17} color="#0f766e" style={{ marginTop: '2px', flexShrink: 0 }} />
               <span>
-                <strong>Live Transcription & Chat Archive:</strong> Spoken dialogue captions and in-call chat
-                messages may be transcribed and stored securely as part of your visit record.
+                <strong>Transcription and chat.</strong> What you say and type during the call may be
+                transcribed and saved as part of your medical record.
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
               <Sparkles size={17} color="#0f766e" style={{ marginTop: '2px', flexShrink: 0 }} />
               <span>
-                <strong>Advisory AI Summary Only:</strong> Post-visit AI summaries assist clinical
-                documentation only and are always reviewed/confirmed by the attending physician.
+                <strong>AI-written summary.</strong> After the visit an AI drafts a summary. The doctor
+                always reviews and signs it before anything is final.
               </span>
             </div>
           </div>
@@ -2391,8 +2381,8 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
               style={{ marginTop: '3px', width: '16px', height: '16px', accentColor: '#0f766e' }}
             />
             <span>
-              I understand and explicitly consent to audio/video capture, live transcription, and secure
-              clinical documentation for this telehealth consultation.
+              I agree to the camera, microphone, and transcription being used, and to this visit being
+              recorded in my medical history.
             </span>
           </label>
 
@@ -2402,7 +2392,7 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
               onClick={handleDeclineConsent}
               className="btn btn-secondary hover-lift"
             >
-              Decline & Go Back
+              Go back
             </button>
             <button
               type="button"
@@ -2418,7 +2408,7 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
               }}
             >
               <CheckCircle2 size={16} />
-              I Agree & Join Consultation
+              Join consultation
             </button>
           </div>
         </div>
@@ -2518,7 +2508,7 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
               </span>
             </div>
             <div style={{ fontSize: '12px', color: '#52736d' }}>
-              Room: {session.roomId} · {appointment?.doctorSpecialty || 'General Medicine'}
+              Room {session.roomId}, {appointment?.doctorSpecialty || 'General medicine'}
             </div>
           </div>
         </div>
@@ -2629,10 +2619,9 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
                 height: '8px',
                 borderRadius: '50%',
                 backgroundColor: '#22c55e',
-                animation: 'pulse 1.5s infinite',
               }}
             />
-            <span>{formatTimer(secondsElapsed)}</span>
+            <span style={{ fontVariantNumeric: 'tabular-nums' }}>{formatTimer(secondsElapsed)}</span>
           </div>
 
           {isDoctor ? (
@@ -2907,8 +2896,8 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
                     />
                     {peerConnectionStatus === 'connected'
                       ? peerIsVideoOff
-                        ? 'Camera Off · Live Audio Connected'
-                        : 'WebRTC P2P Live'
+                        ? 'Camera off, audio connected'
+                        : 'Live'
                       : peerConnectionStatus === 'connecting'
                       ? 'Establishing encrypted stream…'
                       : peerConnectionStatus === 'disconnected'
@@ -3448,13 +3437,15 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
                       borderRadius: '50%',
                       backgroundColor: isTranscribing ? '#10b981' : '#94a3b8',
                       display: 'inline-block',
-                      animation: isTranscribing ? 'pulse 1.5s infinite' : 'none',
                     }}
                   />
-                  <strong style={{ color: !speechSupported ? '#991b1b' : isTranscribing ? '#065f46' : '#64748b' }}>
-                    {!speechSupported ? 'Speech API: Unavailable' : isTranscribing ? 'Speech-to-Text: Active' : 'Speech Recognition: Paused'}
-                  </strong>
-                  <span style={{ color: '#52736d' }}>· Web Speech API</span>
+                  <span style={{ color: !speechSupported ? '#991b1b' : isTranscribing ? '#065f46' : '#64748b', fontWeight: 500 }}>
+                    {!speechSupported
+                      ? 'Transcription unavailable in this browser'
+                      : isTranscribing
+                        ? 'Transcribing the call'
+                        : 'Transcription paused'}
+                  </span>
                 </div>
                 <button
                   type="button"
@@ -3702,8 +3693,8 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
                 gap: '14px',
               }}
             >
-              <div style={{ fontSize: '12px', fontWeight: 700, color: '#52736d', textTransform: 'uppercase' }}>
-                Observed Vitals & Biometrics
+              <div style={{ fontSize: '13px', fontWeight: 500, color: '#52736d', letterSpacing: 0 }}>
+                Vitals
               </div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
                 <div>
