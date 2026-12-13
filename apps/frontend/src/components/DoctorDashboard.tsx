@@ -386,7 +386,7 @@ export const DoctorDashboard: React.FC = () => {
       const endD = endIso ? new Date(endIso) : (startD ? new Date(startD.getTime() + 3600000) : null);
       const key = startD ? startD.toISOString() : 'unscheduled';
       const label = startD && endD
-        ? `${startD.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })} · ${startD.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} – ${endD.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
+        ? `${startD.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}, ${startD.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}–${endD.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`
         : 'Scheduled window';
       const existing = groups.get(key) || { label, startMs: startD ? startD.getTime() : 0, appts: [] };
       existing.appts.push(a);
@@ -622,8 +622,10 @@ export const DoctorDashboard: React.FC = () => {
                     {item.patientName}
                   </div>
                   <div style={{ fontSize: 13, color: '#52736d', marginTop: 2 }}>
-                    {item.patientId} &middot; Appointment {item.slot} &middot;{' '}
-                    {item.mode === 'VID' ? 'Video consult' : 'In-person consult'}
+                    {item.mode === 'VID' ? 'Video consult' : 'In-person consult'} at {item.slot}
+                  </div>
+                  <div style={{ fontSize: 12, color: '#8aa39d', marginTop: 2 }}>
+                    {item.patientId}
                   </div>
                 </div>
                 <button
@@ -669,13 +671,15 @@ export const DoctorDashboard: React.FC = () => {
                   Triage advisory
                 </div>
                 <div style={{
-                  display: 'flex', alignItems: 'center', gap: 8,
+                  display: 'flex', alignItems: 'center', gap: 10,
                   fontSize: 14, fontWeight: 600, color: urgColor,
                   marginBottom: 14,
                 }}>
                   <span style={{ width: 8, height: 8, borderRadius: '50%', backgroundColor: urgColor }} />
-                  <span>Urgency &middot; {urgLabel}</span>
-                  <span style={{ color: '#8aa39d', fontWeight: 400 }}>&middot; {item.confidence}% confidence</span>
+                  <span>{urgLabel}</span>
+                  <span style={{ color: '#8aa39d', fontWeight: 400, fontSize: 12 }}>
+                    {item.confidence}% confidence
+                  </span>
                 </div>
 
                 {/* Override controls */}
@@ -772,7 +776,7 @@ export const DoctorDashboard: React.FC = () => {
               {/* Attachments */}
               <div>
                 <div style={{ fontSize: 12, fontWeight: 500, color: '#8aa39d', marginBottom: 10 }}>
-                  Attached files &middot; {item.attachments?.length || 0}
+                  Attached files ({item.attachments?.length || 0})
                 </div>
                 {item.attachments && item.attachments.length > 0 ? (
                   <div style={{
@@ -865,7 +869,7 @@ export const DoctorDashboard: React.FC = () => {
               display: 'flex', flexDirection: 'column', gap: 10,
             }}>
               <div style={{ fontSize: 12, fontWeight: 500, color: '#8aa39d', marginBottom: 4 }}>
-                {tab === 'past' ? `Final status · ${queueStatus[item.id] ?? '—'}` : 'Actions'}
+                {tab === 'past' ? `Final status: ${queueStatus[item.id] ?? '—'}` : 'Actions'}
               </div>
 
               {/* Video consult — primary action on active tab; summary modal on completed past visits. */}
@@ -1076,7 +1080,7 @@ export const DoctorDashboard: React.FC = () => {
             Today&rsquo;s queue
           </h1>
           <div style={{ fontSize: '14px', color: '#52736d', marginTop: '4px' }}>
-            Live queue · updates automatically
+            Updates automatically as patients check in.
           </div>
           <div style={{
             display: 'flex',
@@ -1095,7 +1099,7 @@ export const DoctorDashboard: React.FC = () => {
               display: 'inline-block',
             }} />
             <span>
-              {loadError ? `Error: ${loadError}` : loading ? 'Fetching queue…' : `Live · ${activeCount} active`}
+              {loadError ? `Error: ${loadError}` : loading ? 'Fetching queue…' : `Live, ${activeCount} active`}
             </span>
             <button
               onClick={reload}
@@ -1228,7 +1232,7 @@ export const DoctorDashboard: React.FC = () => {
                         </span>
                       </div>
                       <div style={{ fontSize: '12px', color: '#52736d', marginTop: '3px' }}>
-                        Checked in: {w.checkedInAt ? new Date(w.checkedInAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—'} · {w.urgency} · {w.consultationType}
+                        Checked in at {w.checkedInAt ? new Date(w.checkedInAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '—'}, {String(w.urgency).toLowerCase()}, {w.consultationType === 'VIDEO' ? 'video' : 'in person'}
                       </div>
                     </div>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
@@ -1345,11 +1349,14 @@ export const DoctorDashboard: React.FC = () => {
                         }}>
                           <div>
                             <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>
-                              {a.patientName || 'Patient'} <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 500 }}>· {a.urgency}</span>
+                              {a.patientName || 'Patient'}
+                              <span style={{ fontSize: '11px', color: '#64748b', fontWeight: 500, marginLeft: 8 }}>
+                                {String(a.urgency).toLowerCase()}
+                              </span>
                             </div>
                             <div style={{ fontSize: '11px', color: '#64748b' }}>
-                              {a.queueStatus === 'CHECK_IN_OPEN' ? 'Check-in Open' : 'Scheduled'}
-                              {inviteStatus && inviteStatus !== 'NONE' ? ` · Early Invite: ${inviteStatus}` : ''}
+                              {a.queueStatus === 'CHECK_IN_OPEN' ? 'Check-in open' : 'Scheduled'}
+                              {inviteStatus && inviteStatus !== 'NONE' ? `, early invite ${String(inviteStatus).toLowerCase()}` : ''}
                             </div>
                           </div>
                           {canInvite ? (
@@ -1582,7 +1589,9 @@ export const DoctorDashboard: React.FC = () => {
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <span style={{ fontSize: '14px', opacity: 0.9 }}>▲</span>
-            <span>Emergency &middot; Patient {emergencyItem.patientId} &middot; {emergencyItem.rationale}</span>
+            <span>
+              <strong>Emergency.</strong> Patient {emergencyItem.patientId}, {emergencyItem.rationale}
+            </span>
           </div>
           <button
             onClick={() => handleOpenItem(emergencyItem)}
@@ -2147,23 +2156,23 @@ export const DoctorDashboard: React.FC = () => {
                   border: '1px solid rgba(15, 23, 42, 0.09)', borderRadius: 14,
                   boxShadow: '0 4px 16px rgba(20, 60, 55, 0.05)',
                 }}>
-                  <div style={{ display: 'flex', gap: 24, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: 28, flexWrap: 'wrap' }}>
                     <div>
-                      <div style={{ fontSize: 11, color: '#8aa39d', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Open slots</div>
-                      <div style={{ fontSize: 18, fontWeight: 700, color: '#0b3f3a' }}>{totalOpen}</div>
+                      <div style={{ fontSize: 12, color: '#8aa39d', fontWeight: 500, letterSpacing: 0 }}>Open slots</div>
+                      <div style={{ fontSize: 18, fontWeight: 600, color: '#0b3f3a', fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>{totalOpen}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: '#8aa39d', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Next</div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0b3f3a' }}>{nextSlotLabel}</div>
+                      <div style={{ fontSize: 12, color: '#8aa39d', fontWeight: 500, letterSpacing: 0 }}>Next</div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: '#0b3f3a', marginTop: 2 }}>{nextSlotLabel}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11, color: '#8aa39d', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Fee</div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0b3f3a' }}>{consultationFee != null ? `₹${consultationFee}` : '—'}</div>
+                      <div style={{ fontSize: 12, color: '#8aa39d', fontWeight: 500, letterSpacing: 0 }}>Fee</div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: '#0b3f3a', fontVariantNumeric: 'tabular-nums', marginTop: 2 }}>{consultationFee != null ? `₹${consultationFee}` : '—'}</div>
                     </div>
                     {leaves.length > 0 && (
                       <div>
-                        <div style={{ fontSize: 11, color: '#8aa39d', fontWeight: 500, textTransform: 'uppercase', letterSpacing: '0.04em' }}>Leaves</div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: '#0b3f3a' }}>{leaves.length} scheduled</div>
+                        <div style={{ fontSize: 12, color: '#8aa39d', fontWeight: 500, letterSpacing: 0 }}>Leaves</div>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: '#0b3f3a', marginTop: 2 }}>{leaves.length} scheduled</div>
                       </div>
                     )}
                   </div>
@@ -2263,7 +2272,7 @@ export const DoctorDashboard: React.FC = () => {
 
                 <div style={{ marginTop: 14, fontSize: 11, color: '#8aa39d', textAlign: 'center' }}>
                   <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#ecfdf5', border: '1px solid rgba(15, 23, 42, 0.09)', verticalAlign: 'middle', marginRight: 4 }} /> open
-                  <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#f8faf9', border: '1px dashed #d1d5db', verticalAlign: 'middle', margin: '0 4px 0 12px' }} /> closed · click any slot to toggle
+                  <span style={{ display: 'inline-block', width: 10, height: 10, borderRadius: 999, background: '#f8faf9', border: '1px dashed #d1d5db', verticalAlign: 'middle', margin: '0 4px 0 12px' }} /> closed. Click any slot to toggle.
                 </div>
               </>
             );
@@ -2439,7 +2448,7 @@ export const DoctorDashboard: React.FC = () => {
                         <div>
                           <span style={{ fontSize: '16px', fontWeight: 600, color: '#0b3f3a' }}>{item.patientName || 'Patient'}</span>
                           <span style={{ fontSize: '13px', color: '#52736d', marginLeft: '10px' }}>
-                            {formattedDate} · {item.consultationType === 'VIDEO' ? 'Video telehealth' : 'Clinic visit'}
+                            {item.consultationType === 'VIDEO' ? 'Video' : 'In person'} on {formattedDate}
                           </span>
                         </div>
                         <span style={{ fontSize: '11px', fontWeight: 600, padding: '4px 10px', borderRadius: '9999px', backgroundColor: '#f1f5f9', color: '#0f766e' }}>
@@ -2571,7 +2580,7 @@ export const DoctorDashboard: React.FC = () => {
                     {selectedItem.patientName}
                   </div>
                   <div style={{ fontSize: '13px', color: '#52736d', marginTop: '2px' }}>
-                    {selectedItem.patientId} · Appointment {selectedItem.slot} · {selectedItem.mode === 'VID' ? 'Video consult' : 'In-person consult'}
+                    {selectedItem.mode === 'VID' ? 'Video consult' : 'In-person consult'} at {selectedItem.slot}, {selectedItem.patientId}
                   </div>
                 </div>
                 <button
@@ -2645,8 +2654,10 @@ export const DoctorDashboard: React.FC = () => {
                     color: selectedItem.urgency === 'EMG' ? '#dc2626' : selectedItem.urgency === 'URG' ? '#d97706' : '#10b981',
                     marginBottom: '16px',
                   }}>
-                    <span>Urgency: {selectedItem.urgency === 'EMG' ? 'EMERGENCY' : selectedItem.urgency === 'URG' ? 'URGENT' : 'ROUTINE'}</span>
-                    <span style={{ color: '#52736d', fontWeight: 400 }}>· {selectedItem.confidence}% confidence</span>
+                    <span>{selectedItem.urgency === 'EMG' ? 'Emergency' : selectedItem.urgency === 'URG' ? 'Urgent' : 'Routine'}</span>
+                    <span style={{ color: '#52736d', fontWeight: 400, fontSize: 12 }}>
+                      {selectedItem.confidence}% confidence
+                    </span>
                   </div>
 
                   {/* Override Controls */}
@@ -2938,7 +2949,7 @@ export const DoctorDashboard: React.FC = () => {
                   backgroundColor: '#eaf6f2',
                 }}>
                   <div style={{ fontSize: '13px', color: '#52736d' }}>
-                    Read-only · final status:{' '}
+                    Read only. Final status:{' '}
                     <strong style={{ color: '#0b3f3a' }}>{queueStatus[selectedItem.id] ?? '—'}</strong>
                   </div>
                   <div style={{ display: 'flex', gap: '10px' }}>
@@ -3241,8 +3252,8 @@ const PreVisitHistorySection: React.FC<{
         borderRadius: 14,
         padding: 16,
       }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: '#8aa39d', marginBottom: 10 }}>
-          Pre-visit questionnaires &middot; {summary.questionnaires.length}
+        <div style={{ fontSize: 12, fontWeight: 500, color: '#8aa39d', marginBottom: 10 }}>
+          Pre-visit questionnaires ({summary.questionnaires.length})
         </div>
         {summary.questionnaires.length === 0 ? (
           <div style={{ fontSize: 12.5, color: '#8aa39d' }}>No triage questionnaires submitted yet.</div>
@@ -3262,11 +3273,15 @@ const PreVisitHistorySection: React.FC<{
                     {q.submittedAt ? new Date(q.submittedAt).toLocaleDateString() : ''}
                   </span>
                 </div>
-                <div style={{ fontSize: 12, color: '#52736d', marginTop: 3 }}>
-                  Duration: {q.durationDays}d &middot; Pain: {q.painLevel}/10 &middot; Urgency: <strong>{q.urgency}</strong>
-                  {q.fever ? ' · Fever' : ''}
-                  {q.chestPain ? ' · Chest pain' : ''}
-                  {q.shortnessOfBreath ? ' · Shortness of breath' : ''}
+                <div style={{ fontSize: 12, color: '#52736d', marginTop: 3, lineHeight: 1.55 }}>
+                  {q.durationDays}d, pain {q.painLevel}/10, urgency <strong>{String(q.urgency).toLowerCase()}</strong>.
+                  {(q.fever || q.chestPain || q.shortnessOfBreath) && (
+                    <> Flagged: {[
+                      q.fever && 'fever',
+                      q.chestPain && 'chest pain',
+                      q.shortnessOfBreath && 'shortness of breath',
+                    ].filter(Boolean).join(', ')}.</>
+                  )}
                 </div>
                 {q.symptoms && q.symptoms.length > 0 && (
                   <div style={{ fontSize: 11.5, color: '#0f766e', marginTop: 3 }}>
@@ -3286,8 +3301,8 @@ const PreVisitHistorySection: React.FC<{
         borderRadius: 14,
         padding: 16,
       }}>
-        <div style={{ fontSize: 12, fontWeight: 600, color: '#8aa39d', marginBottom: 10 }}>
-          Past visits &middot; {summary.pastVisits.length}
+        <div style={{ fontSize: 12, fontWeight: 500, color: '#8aa39d', marginBottom: 10 }}>
+          Past visits ({summary.pastVisits.length})
         </div>
         {summary.pastVisits.length === 0 ? (
           <div style={{ fontSize: 12.5, color: '#8aa39d' }}>No previous consultations on record.</div>
@@ -3303,7 +3318,10 @@ const PreVisitHistorySection: React.FC<{
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12.5, color: '#0b3f3a', fontWeight: 600 }}>
                   <span>
-                    {pv.visitedAt ? new Date(pv.visitedAt).toLocaleDateString() : '—'} &middot; {pv.doctorName} ({pv.specialty})
+                    {pv.doctorName}, {pv.specialty}
+                    <span style={{ color: '#8aa39d', fontWeight: 400, marginLeft: 8 }}>
+                      {pv.visitedAt ? new Date(pv.visitedAt).toLocaleDateString() : '—'}
+                    </span>
                   </span>
                   <span style={{ color: '#0f766e', fontWeight: 500 }}>{pv.status}</span>
                 </div>
