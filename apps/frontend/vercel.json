@@ -3,7 +3,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://smart-healthcare-appointment-1-gsjm.onrender.com/api/:path*"
+      "destination": "https://pulsecare-rg5k.onrender.com/api/:path*"
     },
     {
       "source": "/ai/:path*",
