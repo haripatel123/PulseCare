@@ -241,17 +241,34 @@ export const NotificationProvider: React.FC<{
             right: '24px',
             zIndex: 10000,
             maxWidth: '360px',
-            backgroundColor: '#0b3f3a',
-            color: '#ffffff',
+            backgroundColor: '#ffffff',
+            color: '#0b3f3a',
             borderRadius: '14px',
-            padding: '14px 16px',
-            boxShadow: '0 12px 32px rgba(11, 63, 58, 0.28)',
-            border: '1px solid rgba(255,255,255,0.14)',
+            padding: '14px 16px 14px 14px',
+            boxShadow: '0 16px 40px rgba(11, 63, 58, 0.18), 0 2px 6px rgba(15, 23, 42, 0.05)',
+            border: '1px solid rgba(15, 23, 42, 0.08)',
             display: 'flex',
             alignItems: 'flex-start',
             gap: '12px',
+            animation: 'pulsecareToastIn 260ms cubic-bezier(0.22, 1, 0.36, 1)',
           }}
         >
+          <style>{`
+            @keyframes pulsecareToastIn {
+              from { transform: translateY(12px); opacity: 0; }
+              to { transform: translateY(0); opacity: 1; }
+            }
+          `}</style>
+          <span
+            aria-hidden="true"
+            style={{
+              width: '3px',
+              alignSelf: 'stretch',
+              borderRadius: '2px',
+              backgroundColor: '#0f766e',
+              flexShrink: 0,
+            }}
+          />
           <div
             onClick={() => {
               const target = activeToast.actionUrl;
@@ -263,12 +280,12 @@ export const NotificationProvider: React.FC<{
                 setDrawerOpen(true);
               }
             }}
-            style={{ flex: 1, cursor: 'pointer' }}
+            style={{ flex: 1, cursor: 'pointer', minWidth: 0 }}
           >
-            <div style={{ fontSize: '13.5px', fontWeight: 700, marginBottom: '3px' }}>
+            <div style={{ fontSize: '13.5px', fontWeight: 600, color: '#0b3f3a', marginBottom: '3px' }}>
               {activeToast.title}
             </div>
-            <div style={{ fontSize: '12.5px', opacity: 0.9, lineHeight: 1.4 }}>
+            <div style={{ fontSize: '12.5px', color: '#52736d', lineHeight: 1.45 }}>
               {activeToast.message}
             </div>
           </div>
@@ -278,15 +295,16 @@ export const NotificationProvider: React.FC<{
             style={{
               background: 'transparent',
               border: 'none',
-              color: 'rgba(255,255,255,0.75)',
+              color: '#8aa39d',
               cursor: 'pointer',
               fontSize: '15px',
-              fontWeight: 700,
               lineHeight: 1,
-              padding: '2px',
+              padding: '2px 4px',
+              borderRadius: '4px',
+              flexShrink: 0,
             }}
           >
-            ✕
+            ×
           </button>
         </div>
       )}

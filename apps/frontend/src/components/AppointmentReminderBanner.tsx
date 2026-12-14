@@ -103,12 +103,11 @@ export const AppointmentReminderBanner: React.FC<AppointmentReminderBannerProps>
   const triggerDesktopNotification = useCallback((appt: Appointment, msg: string) => {
     if ('Notification' in window && Notification.permission === 'granted') {
       try {
-        const title = 'PulseCare: Consultation Reminder';
         const partnerName = currentUser?.role === 'DOCTOR'
           ? (appt.patientName || 'Patient')
-          : (appt.doctorName || 'Doctor');
-        new Notification(title, {
-          body: `${msg} with ${partnerName}. Click to join.`,
+          : (appt.doctorName ? `Dr. ${appt.doctorName}` : 'Doctor');
+        new Notification('PulseCare consultation', {
+          body: `${msg} With ${partnerName}. Click to join.`,
           icon: '/favicon.ico',
         });
       } catch (e) {
@@ -191,29 +190,29 @@ export const AppointmentReminderBanner: React.FC<AppointmentReminderBannerProps>
       let imminent = false;
 
       if (candidate.queueStatus === 'DOCTOR_READY' || candidate.queueStatus === 'CLAIMED') {
-        statusMsg = 'Doctor is ready — Join your consultation now!';
+        statusMsg = 'Your doctor is ready. Join now.';
         imminent = true;
       } else if (candidate.earlyInvitationStatus === 'PENDING') {
-        statusMsg = 'Your doctor offered an earlier consultation! Open My Consultations to accept.';
+        statusMsg = 'Your doctor offered an earlier slot. Open My consultations to accept.';
         imminent = true;
       } else if (candidate.queueStatus === 'WAITING') {
-        statusMsg = 'You are checked in and waiting in the queue for your doctor.';
+        statusMsg = 'You are checked in. Waiting for your doctor.';
         imminent = false;
       } else if ((candidate.queueStatus === 'CHECK_IN_OPEN' || candidate.eligibleForWaitingRoom) && !candidate.checkedInAt) {
         statusMsg = diffMinutes > 0
-          ? `Starts in ${diffMinutes} minute${diffMinutes === 1 ? '' : 's'} — Queue check-in is open!`
-          : 'Window is active — Check in to join the waiting queue!';
+          ? `Starts in ${diffMinutes} minute${diffMinutes === 1 ? '' : 's'}. Check in to join the queue.`
+          : 'Your window is open. Check in to join the queue.';
         imminent = true;
       } else if (diffMinutes > 15) {
-        statusMsg = `Starts in ${diffMinutes} minutes · Queue check-in opens 15 mins before`;
+        statusMsg = `Starts in ${diffMinutes} minutes. Check-in opens 15 minutes before.`;
         imminent = false;
       } else if (diffMinutes > 1) {
-        statusMsg = `Starts in ${diffMinutes} minutes`;
+        statusMsg = `Starts in ${diffMinutes} minutes.`;
       } else if (diffMinutes > 0) {
-        statusMsg = 'Starts in 1 minute';
+        statusMsg = 'Starts in 1 minute.';
         imminent = true;
       } else {
-        statusMsg = 'Consultation window is active — Join now!';
+        statusMsg = 'Your consultation window is open. Join now.';
         imminent = true;
       }
 
@@ -254,100 +253,134 @@ export const AppointmentReminderBanner: React.FC<AppointmentReminderBannerProps>
     ? (activeAppointment.patientName || 'Patient')
     : (activeAppointment.doctorName ? `Dr. ${activeAppointment.doctorName}` : 'Doctor');
 
+  // Surface: calm mint for upcoming state, firm teal for imminent / join-now.
+  const surfaceBg = isImminent ? '#0f766e' : '#eaf6f2';
+  const ink = isImminent ? '#ffffff' : '#0b3f3a';
+  const muted = isImminent ? 'rgba(255, 255, 255, 0.78)' : '#52736d';
+  const chipBg = isImminent ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 118, 110, 0.1)';
+  const chipInk = isImminent ? '#ffffff' : '#0f766e';
+  const iconBg = isImminent ? 'rgba(255, 255, 255, 0.14)' : 'rgba(15, 118, 110, 0.12)';
+  const iconInk = isImminent ? '#ffffff' : '#0f766e';
+  const primaryBg = isImminent ? '#ffffff' : '#0f766e';
+  const primaryInk = isImminent ? '#0f766e' : '#ffffff';
+  const secondaryBorder = isImminent ? 'rgba(255, 255, 255, 0.28)' : 'rgba(15, 23, 42, 0.14)';
+  const secondaryInk = isImminent ? '#ffffff' : '#0b3f3a';
+  const dividerInk = isImminent ? 'rgba(255, 255, 255, 0.16)' : 'rgba(15, 23, 42, 0.08)';
+
+  const showCheckIn = currentUser?.role === 'PATIENT'
+    && (activeAppointment.queueStatus === 'CHECK_IN_OPEN' || activeAppointment.eligibleForWaitingRoom)
+    && !activeAppointment.checkedInAt;
+
+  const joinLabel = activeAppointment.consultationType === 'VIDEO'
+    ? (isImminent ? 'Join now' : 'Open room')
+    : 'View appointment';
+
+  const modeLabel = activeAppointment.consultationType === 'VIDEO' ? 'Video' : 'In-person';
+
   return (
     <div
       style={{
         position: 'sticky',
         top: 0,
         zIndex: 9999,
-        background: isImminent
-          ? 'linear-gradient(90deg, #047857 0%, #0d9488 50%, #0284c7 100%)'
-          : 'linear-gradient(90deg, #065f46 0%, #047857 100%)',
-        color: '#ffffff',
-        padding: '10px 20px',
-        boxShadow: '0 4px 20px rgba(4, 120, 87, 0.35)',
+        background: surfaceBg,
+        color: ink,
+        padding: '12px 24px',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         flexWrap: 'wrap',
-        gap: '12px',
-        animation: 'slideDown 0.35s ease-out',
-        borderBottom: '1px solid rgba(255, 255, 255, 0.2)',
+        gap: '16px',
+        animation: 'reminderSlideDown 0.32s cubic-bezier(0.22, 1, 0.36, 1)',
+        borderBottom: `1px solid ${dividerInk}`,
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <style>{`
+        @keyframes reminderSlideDown {
+          from { transform: translateY(-100%); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+      `}</style>
+
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
         <div
           style={{
             width: '36px',
             height: '36px',
             borderRadius: '50%',
-            backgroundColor: 'rgba(255, 255, 255, 0.2)',
+            backgroundColor: iconBg,
+            color: iconInk,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            animation: isImminent ? 'pulse 1.5s infinite' : 'none',
+            flexShrink: 0,
           }}
         >
-          {isImminent ? <Bell size={18} color="#fff" /> : <Clock size={18} color="#fff" />}
+          {isImminent ? <Bell size={17} /> : <Clock size={17} />}
         </div>
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <div style={{ minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
             <span
               style={{
-                fontSize: '11px',
-                fontWeight: 800,
-                letterSpacing: '0.06em',
-                textTransform: 'uppercase',
-                backgroundColor: 'rgba(255, 255, 255, 0.25)',
-                padding: '2px 8px',
-                borderRadius: '6px',
+                fontSize: '12px',
+                fontWeight: 600,
+                color: chipInk,
+                backgroundColor: chipBg,
+                padding: '3px 10px',
+                borderRadius: '9999px',
               }}
             >
-              {activeAppointment.consultationType === 'VIDEO' ? 'Video Consultation' : 'In-Person Consultation'}
+              {modeLabel}
             </span>
-            <span style={{ fontSize: '13px', fontWeight: 600 }}>
-              {partnerLabel}: <strong>{partnerName}</strong>
+            <span style={{ fontSize: '14px', fontWeight: 600, color: ink }}>
+              {partnerLabel === 'Doctor' ? 'With' : 'For'} {partnerName}
             </span>
           </div>
-          <p style={{ margin: '2px 0 0', fontSize: '13px', opacity: 0.95, fontWeight: 500 }}>
+          <p style={{ margin: '3px 0 0', fontSize: '13px', color: muted, fontWeight: 500 }}>
             {timeStatus}
           </p>
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        {currentUser?.role === 'PATIENT' &&
-          (activeAppointment.queueStatus === 'CHECK_IN_OPEN' || activeAppointment.eligibleForWaitingRoom) &&
-          !activeAppointment.checkedInAt && (
-            <button
-              onClick={async () => {
-                requestNotificationPermission();
-                try {
-                  await appointmentsApi.checkIn(activeAppointment.id);
-                  await checkUpcomingAppointments();
-                } catch {
-                  navigate('/appointments');
-                }
-              }}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                backgroundColor: '#fef08a',
-                color: '#064e3b',
-                border: 'none',
-                borderRadius: '9999px',
-                padding: '8px 16px',
-                fontSize: '13px',
-                fontWeight: 700,
-                cursor: 'pointer',
-                boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
-              }}
-            >
-              <Clock size={15} />
-              <span>Check In to Queue</span>
-            </button>
-          )}
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        {showCheckIn && (
+          <button
+            onClick={async () => {
+              requestNotificationPermission();
+              try {
+                await appointmentsApi.checkIn(activeAppointment.id);
+                await checkUpcomingAppointments();
+              } catch {
+                navigate('/appointments');
+              }
+            }}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              backgroundColor: 'transparent',
+              color: secondaryInk,
+              border: `1px solid ${secondaryBorder}`,
+              borderRadius: '9999px',
+              padding: '7px 14px',
+              fontSize: '13px',
+              fontWeight: 600,
+              cursor: 'pointer',
+              transition: 'background-color 160ms ease, border-color 160ms ease',
+            }}
+            onMouseEnter={e => {
+              e.currentTarget.style.backgroundColor = isImminent
+                ? 'rgba(255, 255, 255, 0.08)'
+                : 'rgba(15, 118, 110, 0.06)';
+            }}
+            onMouseLeave={e => {
+              e.currentTarget.style.backgroundColor = 'transparent';
+            }}
+          >
+            <Clock size={14} />
+            <span>Check in</span>
+          </button>
+        )}
         <button
           onClick={() => {
             requestNotificationPermission();
@@ -361,26 +394,27 @@ export const AppointmentReminderBanner: React.FC<AppointmentReminderBannerProps>
             display: 'inline-flex',
             alignItems: 'center',
             gap: '8px',
-            backgroundColor: '#ffffff',
-            color: '#047857',
+            backgroundColor: primaryBg,
+            color: primaryInk,
             border: 'none',
             borderRadius: '9999px',
             padding: '8px 18px',
             fontSize: '13px',
-            fontWeight: 700,
+            fontWeight: 600,
             cursor: 'pointer',
-            boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
-            transition: 'transform 0.15s ease, box-shadow 0.15s ease',
+            transition: 'box-shadow 160ms ease, transform 160ms ease',
           }}
           onMouseEnter={e => {
-            e.currentTarget.style.transform = 'scale(1.04)';
+            e.currentTarget.style.boxShadow = isImminent
+              ? '0 6px 18px rgba(15, 118, 110, 0.35)'
+              : '0 6px 18px rgba(15, 118, 110, 0.28)';
           }}
           onMouseLeave={e => {
-            e.currentTarget.style.transform = 'scale(1)';
+            e.currentTarget.style.boxShadow = 'none';
           }}
         >
-          {activeAppointment.consultationType === 'VIDEO' ? <Video size={16} /> : <Clock size={16} />}
-          <span>{activeAppointment.consultationType === 'VIDEO' ? 'Join Video Call' : 'View Appointment'}</span>
+          {activeAppointment.consultationType === 'VIDEO' ? <Video size={15} /> : <Clock size={15} />}
+          <span>{joinLabel}</span>
           <ArrowRight size={14} />
         </button>
 
@@ -390,16 +424,25 @@ export const AppointmentReminderBanner: React.FC<AppointmentReminderBannerProps>
           style={{
             background: 'transparent',
             border: 'none',
-            color: 'rgba(255, 255, 255, 0.8)',
+            color: muted,
             cursor: 'pointer',
             padding: '6px',
             borderRadius: '50%',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
+            transition: 'background-color 160ms ease',
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.backgroundColor = isImminent
+              ? 'rgba(255, 255, 255, 0.1)'
+              : 'rgba(15, 23, 42, 0.05)';
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.backgroundColor = 'transparent';
           }}
         >
-          <X size={18} />
+          <X size={16} />
         </button>
       </div>
     </div>
