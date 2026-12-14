@@ -5,8 +5,6 @@ import {
   Search,
   ShoppingCart,
   Pill,
-  ShieldCheck,
-  FileText,
   AlertCircle,
   CheckCircle2,
   X,
@@ -140,89 +138,94 @@ export const PharmacyStore: React.FC = () => {
               top: 24,
               right: 24,
               zIndex: 9999,
-              background: '#0b3f3a',
-              color: '#fff',
-              padding: '12px 20px',
+              background: '#ffffff',
+              color: '#0b3f3a',
+              padding: '12px 16px 12px 14px',
               borderRadius: 12,
-              boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
+              boxShadow: '0 16px 36px rgba(11, 63, 58, 0.16), 0 2px 6px rgba(15, 23, 42, 0.05)',
+              border: '1px solid rgba(15, 23, 42, 0.09)',
               display: 'flex',
               alignItems: 'center',
               gap: 10,
-              fontSize: 14,
+              fontSize: 13.5,
               fontWeight: 500,
+              maxWidth: 360,
             }}
           >
-            <CheckCircle2 size={18} color="#5eead4" />
-            {toastMessage}
+            <span
+              aria-hidden="true"
+              style={{ width: 3, alignSelf: 'stretch', borderRadius: 2, background: '#0f766e' }}
+            />
+            <CheckCircle2 size={16} color="#0f766e" />
+            <span>{toastMessage}</span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Hero Header */}
+      {/* Pharmacy header — plain, same quiet voice as the rest of the site */}
       <motion.div
         {...fadeInUp}
         style={{
-          background: 'linear-gradient(135deg, #0f766e 0%, #0d5c56 100%)',
-          borderRadius: 24,
-          padding: '40px 36px',
-          color: '#fff',
-          marginBottom: 32,
-          position: 'relative',
-          overflow: 'hidden',
-          boxShadow: '0 12px 36px rgba(15, 118, 110, 0.15)',
+          display: 'flex',
+          alignItems: 'flex-end',
+          justifyContent: 'space-between',
+          gap: 24,
+          flexWrap: 'wrap',
+          marginBottom: 28,
+          paddingBottom: 20,
+          borderBottom: '1px solid rgba(15, 23, 42, 0.08)',
         }}
       >
-        <div style={{ position: 'relative', zIndex: 1, maxWidth: 640 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'rgba(255,255,255,0.15)', padding: '6px 14px', borderRadius: 999, fontSize: 13, fontWeight: 600, marginBottom: 16 }}>
-            <ShieldCheck size={14} /> Certified Pharmacy Store
-          </div>
-          <h1 style={{ fontSize: 36, fontWeight: 800, margin: '0 0 12px 0', letterSpacing: '-0.02em', lineHeight: 1.2 }}>
-            PulseCare Online Pharmacy
+        <div style={{ maxWidth: 560 }}>
+          <h1
+            className="font-serif"
+            style={{
+              fontSize: 32,
+              fontWeight: 500,
+              margin: '0 0 6px 0',
+              letterSpacing: '-0.015em',
+              lineHeight: 1.15,
+              color: '#0b3f3a',
+            }}
+          >
+            Pharmacy
           </h1>
-          <p style={{ fontSize: 16, color: '#ccfbf1', margin: '0 0 24px 0', lineHeight: 1.5 }}>
-            Browse authentic medicines, wellness essentials, and doctor-prescribed therapies. Delivered safely to your door with verified batch standards.
+          <p style={{ fontSize: 14, color: '#52736d', margin: 0, lineHeight: 1.5 }}>
+            Order prescription and over-the-counter medicines. A pharmacist checks every prescription before dispatch.
           </p>
-
-          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e6fffa' }}>
-              <ShieldCheck size={18} color="#5eead4" /> 100% Genuine Medicines
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e6fffa' }}>
-              <CheckCircle2 size={18} color="#5eead4" /> Licensed Pharmacist Verified
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#e6fffa' }}>
-              <FileText size={18} color="#5eead4" /> Secure Razorpay Checkout
-            </div>
-          </div>
         </div>
 
-        {/* View Cart Button on hero banner */}
         {cart && cart.totalItemsCount > 0 && (
-          <div style={{ position: 'absolute', top: 32, right: 32, zIndex: 2 }}>
-            <button
-              onClick={() => navigate('/cart')}
+          <button
+            onClick={() => navigate('/cart')}
+            style={{
+              background: '#0f766e',
+              color: '#ffffff',
+              border: 'none',
+              borderRadius: 9999,
+              padding: '10px 18px',
+              fontSize: 13.5,
+              fontWeight: 500,
+              cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 10,
+            }}
+          >
+            <ShoppingCart size={16} />
+            <span>Cart ({cart.totalItemsCount})</span>
+            <span
               style={{
-                background: '#fff',
-                color: '#0f766e',
-                border: 'none',
-                borderRadius: 14,
-                padding: '12px 20px',
-                fontSize: 14,
-                fontWeight: 700,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                gap: 10,
-                boxShadow: '0 8px 20px rgba(0,0,0,0.1)',
+                background: 'rgba(255, 255, 255, 0.18)',
+                padding: '2px 8px',
+                borderRadius: 9999,
+                fontSize: 12,
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
-              <ShoppingCart size={18} />
-              <span>Cart ({cart.totalItemsCount})</span>
-              <span style={{ background: '#eaf6f2', padding: '2px 8px', borderRadius: 6, fontSize: 12 }}>
-                {formatPrice(cart.totalPaise)}
-              </span>
-            </button>
-          </div>
+              {formatPrice(cart.totalPaise)}
+            </span>
+          </button>
         )}
       </motion.div>
 
@@ -237,7 +240,7 @@ export const PharmacyStore: React.FC = () => {
             />
             <input
               type="text"
-              placeholder="Search medicines by name, brand, or composition..."
+              placeholder="Search by name, brand, or composition"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               style={{
@@ -281,7 +284,7 @@ export const PharmacyStore: React.FC = () => {
                 boxShadow: rxFilter === 'ALL' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
               }}
             >
-              All Medicines
+              All
             </button>
             <button
               onClick={() => setRxFilter('OTC')}
@@ -297,7 +300,7 @@ export const PharmacyStore: React.FC = () => {
                 boxShadow: rxFilter === 'OTC' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
               }}
             >
-              Over-the-Counter (OTC)
+              OTC
             </button>
             <button
               onClick={() => setRxFilter('RX')}
@@ -313,7 +316,7 @@ export const PharmacyStore: React.FC = () => {
                 boxShadow: rxFilter === 'RX' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
               }}
             >
-              Prescription Only (Rx)
+              Prescription
             </button>
           </div>
         </div>
@@ -336,7 +339,7 @@ export const PharmacyStore: React.FC = () => {
               transition: 'all 0.15s ease',
             }}
           >
-            All Categories
+            All categories
           </button>
           {categories.map(cat => {
             const isSelected = selectedCategory === cat.id;
@@ -368,8 +371,8 @@ export const PharmacyStore: React.FC = () => {
       {/* Medicines Grid */}
       {loading ? (
         <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: 300, gap: 12, color: '#0f766e' }}>
-          <Loader2 className="animate-spin" size={32} />
-          <span style={{ fontWeight: 600 }}>Loading medicines...</span>
+          <Loader2 className="animate-spin" size={28} />
+          <span style={{ fontWeight: 500 }}>Loading the catalog</span>
         </div>
       ) : error ? (
         <div style={{ background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 16, padding: 24, textAlign: 'center', color: '#991b1b' }}>
@@ -386,7 +389,7 @@ export const PharmacyStore: React.FC = () => {
             onClick={() => { setSearchQuery(''); setSelectedCategory(null); setRxFilter('ALL'); }}
             style={{ background: '#0f766e', color: '#fff', border: 'none', padding: '10px 20px', borderRadius: 10, fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
           >
-            Clear All Filters
+            Clear filters
           </button>
         </div>
       ) : (
@@ -422,88 +425,86 @@ export const PharmacyStore: React.FC = () => {
                     onError={e => { (e.currentTarget as HTMLImageElement).src = MEDICINE_IMAGE_FALLBACK; }}
                   />
 
-                  {/* Prescription / OTC Badge */}
-                  <div style={{ position: 'absolute', top: 12, left: 12, display: 'flex', gap: 6 }}>
+                  <div style={{ position: 'absolute', top: 10, left: 10, display: 'flex', gap: 6 }}>
                     {med.requiresPrescription ? (
-                      <span style={{ background: 'rgba(217, 119, 6, 0.95)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '4px 8px', borderRadius: 6, backdropFilter: 'blur(4px)' }}>
-                        Rx Required
+                      <span style={{ background: '#ffffff', color: '#b45309', fontSize: 11, fontWeight: 500, padding: '3px 8px', borderRadius: 9999, border: '1px solid rgba(180, 83, 9, 0.2)' }}>
+                        Prescription
                       </span>
                     ) : (
-                      <span style={{ background: 'rgba(15, 118, 110, 0.9)', color: '#fff', fontSize: 11, fontWeight: 700, padding: '4px 8px', borderRadius: 6, backdropFilter: 'blur(4px)' }}>
+                      <span style={{ background: '#ffffff', color: '#0f766e', fontSize: 11, fontWeight: 500, padding: '3px 8px', borderRadius: 9999, border: '1px solid rgba(15, 118, 110, 0.2)' }}>
                         OTC
                       </span>
                     )}
                   </div>
 
-                  {/* Stock Tag */}
-                  <div style={{ position: 'absolute', top: 12, right: 12 }}>
+                  <div style={{ position: 'absolute', top: 10, right: 10 }}>
                     {isOutOfStock ? (
-                      <span style={{ background: '#fee2e2', color: '#991b1b', fontSize: 11, fontWeight: 700, padding: '4px 8px', borderRadius: 6 }}>
-                        Out of Stock
+                      <span style={{ background: '#ffffff', color: '#991b1b', fontSize: 11, fontWeight: 500, padding: '3px 8px', borderRadius: 9999, border: '1px solid rgba(153, 27, 27, 0.2)' }}>
+                        Out of stock
                       </span>
                     ) : med.stockQuantity < 10 ? (
-                      <span style={{ background: '#fef3c7', color: '#92400e', fontSize: 11, fontWeight: 700, padding: '4px 8px', borderRadius: 6 }}>
-                        Only {med.stockQuantity} left
+                      <span style={{ background: '#ffffff', color: '#92400e', fontSize: 11, fontWeight: 500, padding: '3px 8px', borderRadius: 9999, border: '1px solid rgba(146, 64, 14, 0.2)' }}>
+                        {med.stockQuantity} left
                       </span>
                     ) : null}
                   </div>
                 </div>
 
-                {/* Details Section */}
-                <div style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', flex: 1 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
-                    {med.categoryName || 'General Health'}
+                <div style={{ padding: '14px 18px 16px', display: 'flex', flexDirection: 'column', flex: 1 }}>
+                  <span style={{ fontSize: 12, fontWeight: 500, color: '#52736d', marginBottom: 6 }}>
+                    {med.categoryName || 'General health'}
                   </span>
 
                   <h3
                     onClick={() => { setSelectedMedicine(med); setModalQty(1); }}
-                    style={{ fontSize: 16, fontWeight: 700, color: '#0b3f3a', margin: '0 0 6px 0', cursor: 'pointer', lineHeight: 1.3 }}
+                    style={{ fontSize: 15, fontWeight: 600, color: '#0b3f3a', margin: '0 0 4px 0', cursor: 'pointer', lineHeight: 1.3 }}
                   >
                     {med.name}
                   </h3>
 
-                  <p style={{ fontSize: 12, color: '#5e7b76', margin: '0 0 8px 0', fontWeight: 500 }}>
-                    By {med.manufacturer}
+                  <p style={{ fontSize: 12.5, color: '#52736d', margin: '0 0 8px 0' }}>
+                    {med.manufacturer}
                   </p>
 
                   {med.composition && (
-                    <p style={{ fontSize: 12, color: '#7a9691', margin: '0 0 14px 0', lineClamp: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      <strong>Active:</strong> {med.composition}
+                    <p style={{ fontSize: 12, color: '#7a9691', margin: '0 0 14px 0', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {med.composition}
                     </p>
                   )}
 
-                  <div style={{ marginTop: 'auto', paddingTop: 12, borderTop: '1px solid rgba(15, 23, 42, 0.09)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <div style={{ marginTop: 'auto', paddingTop: 12, borderTop: '1px solid rgba(15, 23, 42, 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                     <div>
                       <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-                        <span style={{ fontSize: 18, fontWeight: 800, color: '#0b3f3a' }}>
+                        <span style={{ fontSize: 17, fontWeight: 600, color: '#0b3f3a', fontVariantNumeric: 'tabular-nums' }}>
                           {formatPrice(effectivePrice)}
                         </span>
                         {hasDiscount && (
-                          <span style={{ fontSize: 13, color: '#8aa6a0', textDecoration: 'line-through' }}>
+                          <span style={{ fontSize: 12.5, color: '#8aa6a0', textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums' }}>
                             {formatPrice(med.pricePaise)}
                           </span>
                         )}
                       </div>
-                      <span style={{ fontSize: 11, color: '#5e7b76' }}>Inclusive of taxes</span>
+                      <span style={{ fontSize: 11, color: '#8aa39d' }}>Tax included</span>
                     </div>
 
                     <div style={{ display: 'flex', gap: 6 }}>
                       <button
                         onClick={() => { setSelectedMedicine(med); setModalQty(1); }}
-                        title="View Details"
+                        title="View details"
+                        aria-label="View details"
                         style={{
-                          background: '#f4faf8',
+                          background: 'transparent',
                           border: '1px solid rgba(15, 23, 42, 0.09)',
                           color: '#0f766e',
-                          borderRadius: 10,
-                          padding: '8px 10px',
+                          borderRadius: 9999,
+                          padding: 8,
                           cursor: 'pointer',
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'center',
                         }}
                       >
-                        <Info size={16} />
+                        <Info size={15} />
                       </button>
 
                       <button
@@ -513,18 +514,17 @@ export const PharmacyStore: React.FC = () => {
                           background: isOutOfStock ? '#e2e8f0' : '#0f766e',
                           color: isOutOfStock ? '#94a3b8' : '#fff',
                           border: 'none',
-                          borderRadius: 10,
-                          padding: '8px 14px',
+                          borderRadius: 9999,
+                          padding: '7px 14px',
                           fontSize: 13,
-                          fontWeight: 700,
+                          fontWeight: 500,
                           cursor: isOutOfStock ? 'not-allowed' : 'pointer',
                           display: 'flex',
                           alignItems: 'center',
                           gap: 6,
-                          transition: 'background 0.15s ease',
                         }}
                       >
-                        {isAdding ? <Loader2 size={16} className="animate-spin" /> : <ShoppingCart size={16} />}
+                        {isAdding ? <Loader2 size={14} className="animate-spin" /> : <ShoppingCart size={14} />}
                         <span>Add</span>
                       </button>
                     </div>
@@ -548,30 +548,31 @@ export const PharmacyStore: React.FC = () => {
               bottom: 24,
               left: '50%',
               transform: 'translateX(-50%)',
-              background: '#0b3f3a',
-              color: '#fff',
-              padding: '14px 24px',
-              borderRadius: 999,
-              boxShadow: '0 12px 32px rgba(11, 63, 58, 0.3)',
+              background: '#ffffff',
+              color: '#0b3f3a',
+              padding: '10px 10px 10px 18px',
+              borderRadius: 9999,
+              boxShadow: '0 16px 36px rgba(11, 63, 58, 0.18), 0 2px 6px rgba(15, 23, 42, 0.05)',
+              border: '1px solid rgba(15, 23, 42, 0.09)',
               display: 'flex',
               alignItems: 'center',
-              gap: 24,
+              gap: 20,
               zIndex: 900,
-              maxWidth: 520,
-              width: '90%',
+              maxWidth: 480,
+              width: 'min(90%, 480px)',
               justifyContent: 'space-between',
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <div style={{ background: 'rgba(255,255,255,0.2)', width: 36, height: 36, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <ShoppingCart size={18} color="#5eead4" />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <div style={{ background: '#eaf6f2', width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <ShoppingCart size={15} color="#0f766e" />
               </div>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 700 }}>
-                  {cart.totalItemsCount} {cart.totalItemsCount === 1 ? 'item' : 'items'} in cart
+                <div style={{ fontSize: 13.5, fontWeight: 600 }}>
+                  {cart.totalItemsCount} {cart.totalItemsCount === 1 ? 'item' : 'items'}
                 </div>
-                <div style={{ fontSize: 12, color: '#ccfbf1' }}>
-                  Total: {formatPrice(cart.totalPaise)}
+                <div style={{ fontSize: 12, color: '#52736d', fontVariantNumeric: 'tabular-nums' }}>
+                  {formatPrice(cart.totalPaise)}
                 </div>
               </div>
             </div>
@@ -579,21 +580,21 @@ export const PharmacyStore: React.FC = () => {
             <button
               onClick={() => navigate('/cart')}
               style={{
-                background: '#5eead4',
-                color: '#0b3f3a',
+                background: '#0f766e',
+                color: '#ffffff',
                 border: 'none',
-                borderRadius: 999,
-                padding: '10px 20px',
+                borderRadius: 9999,
+                padding: '9px 18px',
                 fontSize: 13,
-                fontWeight: 700,
+                fontWeight: 500,
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
               }}
             >
-              <span>View Cart</span>
-              <ArrowRight size={16} />
+              <span>View cart</span>
+              <ArrowRight size={14} />
             </button>
           </motion.div>
         )}
@@ -667,41 +668,42 @@ export const PharmacyStore: React.FC = () => {
                   />
                 </div>
 
-                {/* Details Side */}
-                <div style={{ padding: '32px 28px', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                <div style={{ padding: '28px 28px 32px', display: 'flex', flexDirection: 'column' }}>
+                  <div style={{ display: 'flex', gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
                     {selectedMedicine.requiresPrescription ? (
-                      <span style={{ background: '#fef3c7', color: '#92400e', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 8 }}>
-                        Prescription Required (Rx)
+                      <span style={{ background: '#fef3c7', color: '#92400e', fontSize: 12, fontWeight: 500, padding: '3px 10px', borderRadius: 9999 }}>
+                        Prescription
                       </span>
                     ) : (
-                      <span style={{ background: '#eaf6f2', color: '#0f766e', fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 8 }}>
-                        Over-the-Counter (OTC)
+                      <span style={{ background: '#eaf6f2', color: '#0f766e', fontSize: 12, fontWeight: 500, padding: '3px 10px', borderRadius: 9999 }}>
+                        OTC
                       </span>
                     )}
-                    <span style={{ background: '#f1f5f9', color: '#475569', fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 8 }}>
-                      {selectedMedicine.categoryName}
-                    </span>
+                    {selectedMedicine.categoryName && (
+                      <span style={{ background: '#f1f5f9', color: '#475569', fontSize: 12, fontWeight: 500, padding: '3px 10px', borderRadius: 9999 }}>
+                        {selectedMedicine.categoryName}
+                      </span>
+                    )}
                   </div>
 
-                  <h2 style={{ fontSize: 22, fontWeight: 800, color: '#0b3f3a', margin: '0 0 6px 0', lineHeight: 1.3 }}>
+                  <h2 style={{ fontSize: 22, fontWeight: 600, color: '#0b3f3a', margin: '0 0 4px 0', lineHeight: 1.3 }}>
                     {selectedMedicine.name}
                   </h2>
-                  <p style={{ fontSize: 14, color: '#5e7b76', margin: '0 0 16px 0' }}>
-                    Manufactured by <strong>{selectedMedicine.manufacturer}</strong>
+                  <p style={{ fontSize: 13.5, color: '#52736d', margin: '0 0 18px 0' }}>
+                    By {selectedMedicine.manufacturer}
                   </p>
 
-                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 20 }}>
-                    <span style={{ fontSize: 24, fontWeight: 800, color: '#0b3f3a' }}>
+                  <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 22 }}>
+                    <span style={{ fontSize: 24, fontWeight: 600, color: '#0b3f3a', fontVariantNumeric: 'tabular-nums' }}>
                       {formatPrice(selectedMedicine.discountedPricePaise || selectedMedicine.pricePaise)}
                     </span>
                     {selectedMedicine.discountedPricePaise && selectedMedicine.discountedPricePaise < selectedMedicine.pricePaise && (
-                      <span style={{ fontSize: 15, color: '#8aa6a0', textDecoration: 'line-through' }}>
+                      <span style={{ fontSize: 14, color: '#8aa6a0', textDecoration: 'line-through', fontVariantNumeric: 'tabular-nums' }}>
                         {formatPrice(selectedMedicine.pricePaise)}
                       </span>
                     )}
-                    <span style={{ fontSize: 12, color: '#0f766e', fontWeight: 600 }}>
-                      {selectedMedicine.stockQuantity > 0 ? `${selectedMedicine.stockQuantity} units available` : 'Out of Stock'}
+                    <span style={{ fontSize: 12, color: '#52736d' }}>
+                      {selectedMedicine.stockQuantity > 0 ? `${selectedMedicine.stockQuantity} in stock` : 'Out of stock'}
                     </span>
                   </div>
 
@@ -736,9 +738,9 @@ export const PharmacyStore: React.FC = () => {
                         color: '#fff',
                         border: 'none',
                         borderRadius: 12,
-                        padding: '12px 20px',
+                        padding: '11px 20px',
                         fontSize: 14,
-                        fontWeight: 700,
+                        fontWeight: 500,
                         cursor: selectedMedicine.stockQuantity <= 0 ? 'not-allowed' : 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -746,19 +748,18 @@ export const PharmacyStore: React.FC = () => {
                         gap: 8,
                       }}
                     >
-                      {addingId === selectedMedicine.id ? <Loader2 size={18} className="animate-spin" /> : <ShoppingCart size={18} />}
-                      <span>Add to Cart ({formatPrice((selectedMedicine.discountedPricePaise || selectedMedicine.pricePaise) * modalQty)})</span>
+                      {addingId === selectedMedicine.id ? <Loader2 size={16} className="animate-spin" /> : <ShoppingCart size={16} />}
+                      <span>Add to cart · {formatPrice((selectedMedicine.discountedPricePaise || selectedMedicine.pricePaise) * modalQty)}</span>
                     </button>
                   </div>
 
-                  {/* Accordion / Medical Information Tabs */}
-                  <div style={{ borderTop: '1px solid rgba(15, 23, 42, 0.09)', paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div style={{ borderTop: '1px solid rgba(15, 23, 42, 0.08)', paddingTop: 18, display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {selectedMedicine.composition && (
                       <div>
-                        <h4 style={{ fontSize: 13, fontWeight: 700, color: '#0b3f3a', margin: '0 0 4px 0', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                          Active Composition
+                        <h4 style={{ fontSize: 13, fontWeight: 600, color: '#0b3f3a', margin: '0 0 4px 0' }}>
+                          Composition
                         </h4>
-                        <p style={{ fontSize: 13, color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                        <p style={{ fontSize: 13, color: '#475569', margin: 0, lineHeight: 1.55 }}>
                           {selectedMedicine.composition}
                         </p>
                       </div>
@@ -766,10 +767,10 @@ export const PharmacyStore: React.FC = () => {
 
                     {selectedMedicine.description && (
                       <div>
-                        <h4 style={{ fontSize: 13, fontWeight: 700, color: '#0b3f3a', margin: '0 0 4px 0', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                          Description
+                        <h4 style={{ fontSize: 13, fontWeight: 600, color: '#0b3f3a', margin: '0 0 4px 0' }}>
+                          What it does
                         </h4>
-                        <p style={{ fontSize: 13, color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                        <p style={{ fontSize: 13, color: '#475569', margin: 0, lineHeight: 1.55 }}>
                           {selectedMedicine.description}
                         </p>
                       </div>
@@ -777,10 +778,10 @@ export const PharmacyStore: React.FC = () => {
 
                     {selectedMedicine.dosageInformation && (
                       <div>
-                        <h4 style={{ fontSize: 13, fontWeight: 700, color: '#0b3f3a', margin: '0 0 4px 0', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                          Dosage Guidelines
+                        <h4 style={{ fontSize: 13, fontWeight: 600, color: '#0b3f3a', margin: '0 0 4px 0' }}>
+                          Dosage
                         </h4>
-                        <p style={{ fontSize: 13, color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                        <p style={{ fontSize: 13, color: '#475569', margin: 0, lineHeight: 1.55 }}>
                           {selectedMedicine.dosageInformation}
                         </p>
                       </div>
@@ -788,17 +789,17 @@ export const PharmacyStore: React.FC = () => {
 
                     {selectedMedicine.usageInstructions && (
                       <div>
-                        <h4 style={{ fontSize: 13, fontWeight: 700, color: '#0b3f3a', margin: '0 0 4px 0', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                          Usage & Safety Instructions
+                        <h4 style={{ fontSize: 13, fontWeight: 600, color: '#0b3f3a', margin: '0 0 4px 0' }}>
+                          How to use
                         </h4>
-                        <p style={{ fontSize: 13, color: '#475569', margin: 0, lineHeight: 1.5 }}>
+                        <p style={{ fontSize: 13, color: '#475569', margin: 0, lineHeight: 1.55 }}>
                           {selectedMedicine.usageInstructions}
                         </p>
                       </div>
                     )}
 
-                    <div style={{ background: '#f8fafc', padding: '12px 14px', borderRadius: 10, border: '1px solid #e2e8f0', fontSize: 12, color: '#64748b', lineHeight: 1.4 }}>
-                      <strong>Medical Disclaimer:</strong> Do not use as personalized medical advice. Always consult a licensed clinician. Follow prescribed dosage.
+                    <div style={{ background: '#f6faf8', padding: '10px 14px', borderRadius: 10, border: '1px solid rgba(15, 23, 42, 0.08)', fontSize: 12, color: '#52736d', lineHeight: 1.5 }}>
+                      This is product information, not medical advice. Follow the dosage your clinician prescribed.
                     </div>
                   </div>
                 </div>
