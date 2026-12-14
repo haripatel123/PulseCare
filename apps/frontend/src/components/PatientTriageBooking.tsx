@@ -28,6 +28,7 @@ import {
   filesApi,
   paymentsApi,
   slotsApi,
+  profileApi,
 } from '../services/api';
 import { saveBookingDraft, loadBookingDraft, clearBookingDraft } from '../services/bookingDraft';
 import { PageTransition } from '../motion/PageTransition';
@@ -373,7 +374,9 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
     status: string;
     pdfUrl: string;
   } | null>(null);
-  const [patientPhone, setPatientPhone] = useState<string>(currentUser?.phone || '+919876543210');
+  const [patientPhone, setPatientPhone] = useState<string>(currentUser?.phone || '');
+  const [phoneFromProfile, setPhoneFromProfile] = useState<boolean>(Boolean(currentUser?.phone));
+  const [phoneError, setPhoneError] = useState<string | null>(null);
 
   // Redis 2-phase hold states
   const [holdSecondsRemaining, setHoldSecondsRemaining] = useState<number | null>(null);
@@ -424,6 +427,26 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
     if (d.patientPhone) setPatientPhone(d.patientPhone);
     setStep(d.step);
     setSubStep(d.subStep);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.id]);
+
+  // If the auth payload didn't carry a phone, check the stored profile once —
+  // keeps the booking flow friction-free for returning patients who set their
+  // phone during signup or in Settings.
+  useEffect(() => {
+    if (patientPhone) return;
+    if (!currentUser?.id || currentUser.role !== 'PATIENT') return;
+    let cancelled = false;
+    profileApi.get()
+      .then(p => {
+        if (cancelled) return;
+        if (p?.phone) {
+          setPatientPhone(p.phone);
+          setPhoneFromProfile(true);
+        }
+      })
+      .catch(() => { /* fine — user will be asked at booking time */ });
+    return () => { cancelled = true; };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentUser?.id]);
 
@@ -836,8 +859,29 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
       setBookingError('Please tell us briefly why you are seeing a ' + effectiveSpecialty + ' today.');
       return;
     }
+    const trimmedPhone = patientPhone.trim();
+    const digitsOnly = trimmedPhone.replace(/\D/g, '');
+    if (!trimmedPhone) {
+      setPhoneError('Enter the mobile number you want your booking pass sent to.');
+      setBookingError('We need a mobile number before we can send your booking.');
+      return;
+    }
+    if (digitsOnly.length < 10) {
+      setPhoneError('That number looks too short. Include the country code and all digits.');
+      setBookingError('Please check the mobile number.');
+      return;
+    }
+    setPhoneError(null);
     setBooking(true);
     setBookingError(null);
+
+    // If this is the first time we have a phone for this patient, persist it
+    // to their profile so the next booking is one tap faster.
+    if (!phoneFromProfile && currentUser?.role === 'PATIENT') {
+      profileApi.update({ phone: trimmedPhone })
+        .then(() => setPhoneFromProfile(true))
+        .catch(() => { /* non-blocking */ });
+    }
 
     const slotTimeStr = selectedSlot?.slotAt ? formatSlot(selectedSlot.slotAt) : 'Today 04:30 PM';
     const amountPaise = payablePaise;
@@ -1734,21 +1778,42 @@ export const PatientTriageBooking: React.FC<PatientTriageBookingProps> = ({ curr
               </div>
             </div>
 
-            {/* Patient Phone Verification Input */}
+            {/* Patient phone — pulled from profile when present, otherwise
+                asked here and saved back for next time. */}
             <div style={{ marginTop: 16 }}>
-              <label style={{ display: 'block', font: `600 12px ${FONT}`, color: 'var(--ink)', marginBottom: 6 }}>
-                Mobile Number for WhatsApp & SMS Receipt
+              <label htmlFor="pc-booking-phone" style={{ display: 'block', font: `600 12px ${FONT}`, color: 'var(--ink)', marginBottom: 6 }}>
+                Mobile number for the booking pass
               </label>
               <input
+                id="pc-booking-phone"
                 type="tel"
+                autoComplete="tel"
+                inputMode="tel"
                 value={patientPhone}
-                onChange={e => setPatientPhone(e.target.value)}
-                placeholder="+919876543210"
+                onChange={e => {
+                  setPatientPhone(e.target.value);
+                  if (phoneError) setPhoneError(null);
+                  if (phoneFromProfile) setPhoneFromProfile(false);
+                }}
+                placeholder="e.g. +91 98765 43210"
+                aria-invalid={phoneError ? 'true' : undefined}
                 style={{
-                  width: '100%', padding: '10px 14px', borderRadius: 10, border: '1px solid rgba(15, 23, 42, 0.09)',
-                  font: `500 14px ${FONT}`, outline: 'none', background: '#f8faf9',
+                  width: '100%',
+                  padding: '10px 14px',
+                  borderRadius: 10,
+                  border: `1px solid ${phoneError ? 'rgba(220, 38, 38, 0.45)' : 'rgba(15, 23, 42, 0.09)'}`,
+                  font: `500 14px ${FONT}`,
+                  outline: 'none',
+                  background: '#f8faf9',
                 }}
               />
+              <p style={{ margin: '6px 0 0', font: `400 12px ${FONT}`, color: phoneError ? '#b91c1c' : 'var(--muted)' }}>
+                {phoneError
+                  ? phoneError
+                  : phoneFromProfile
+                    ? 'Pulled from your profile. Edit if you want the pass on a different number.'
+                    : "We'll send your WhatsApp and SMS receipt here, and save it to your profile for next time."}
+              </p>
             </div>
 
             {/* Booking summary — stacked, not a middle-dot chain. The old
