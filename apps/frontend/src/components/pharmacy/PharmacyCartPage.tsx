@@ -19,6 +19,7 @@ import { PageTransition } from '../../motion/PageTransition';
 import { pharmacyCommerceApi, authApi } from '../../services/api';
 import type { Cart } from '../../types';
 import { ConfirmDialog } from '../ConfirmDialog';
+import { getMedicineImage, MEDICINE_IMAGE_FALLBACK } from '../../utils/medicineImages';
 
 export const PharmacyCartPage: React.FC = () => {
   const navigate = useNavigate();
@@ -297,10 +298,11 @@ export const PharmacyCartPage: React.FC = () => {
                   }}
                 >
                   <img
-                    src={item.imageUrl || '/order-medicine.jpg'}
+                    src={getMedicineImage(item.medicineName, item.imageUrl)}
                     alt={item.medicineName}
-                    style={{ width: 72, height: 72, objectFit: 'contain', background: '#f4faf8', borderRadius: 12, padding: 4 }}
-                    onError={e => { (e.currentTarget as HTMLImageElement).src = '/order-medicine.jpg'; }}
+                    loading="lazy"
+                    style={{ width: 72, height: 72, objectFit: 'cover', background: '#f4faf8', borderRadius: 12 }}
+                    onError={e => { (e.currentTarget as HTMLImageElement).src = MEDICINE_IMAGE_FALLBACK; }}
                   />
 
                   <div style={{ flex: 1 }}>

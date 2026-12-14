@@ -20,6 +20,7 @@ import { PageTransition } from '../../motion/PageTransition';
 import { fadeInUp } from '../../motion/presets';
 import { pharmacyCommerceApi, authApi } from '../../services/api';
 import type { Medicine, MedicineCategory, Cart } from '../../types';
+import { getMedicineImage, MEDICINE_IMAGE_FALLBACK } from '../../utils/medicineImages';
 
 export const PharmacyStore: React.FC = () => {
   const navigate = useNavigate();
@@ -414,10 +415,11 @@ export const PharmacyStore: React.FC = () => {
                 {/* Image & Badges */}
                 <div style={{ position: 'relative', width: '100%', height: 160, background: '#f4faf8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <img
-                    src={med.imageUrl || '/order-medicine.jpg'}
+                    src={getMedicineImage(med.name, med.imageUrl)}
                     alt={med.name}
+                    loading="lazy"
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                    onError={e => { (e.currentTarget as HTMLImageElement).src = '/order-medicine.jpg'; }}
+                    onError={e => { (e.currentTarget as HTMLImageElement).src = MEDICINE_IMAGE_FALLBACK; }}
                   />
 
                   {/* Prescription / OTC Badge */}
@@ -658,10 +660,10 @@ export const PharmacyStore: React.FC = () => {
                 {/* Image Side */}
                 <div style={{ background: '#f4faf8', padding: 32, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <img
-                    src={selectedMedicine.imageUrl || '/order-medicine.jpg'}
+                    src={getMedicineImage(selectedMedicine.name, selectedMedicine.imageUrl)}
                     alt={selectedMedicine.name}
-                    style={{ width: '100%', maxHeight: 260, objectFit: 'contain', borderRadius: 16 }}
-                    onError={e => { (e.currentTarget as HTMLImageElement).src = '/order-medicine.jpg'; }}
+                    style={{ width: '100%', maxHeight: 260, objectFit: 'cover', borderRadius: 16 }}
+                    onError={e => { (e.currentTarget as HTMLImageElement).src = MEDICINE_IMAGE_FALLBACK; }}
                   />
                 </div>
 
