@@ -1,4 +1,5 @@
-import { CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 
 import './LatticeLoader.css';
 
