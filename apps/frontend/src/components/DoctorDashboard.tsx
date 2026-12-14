@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { PageTransition } from '../motion/PageTransition';
 import { listItem, EASE_ENTER, EASE_EXIT, slideInRight } from '../motion/presets';
 import { CustomSelect } from './CustomSelect';
+import LatticeLoader from './ui/LatticeLoader';
 import {
   Search,
   Download,
@@ -1462,15 +1463,29 @@ export const DoctorDashboard: React.FC = () => {
                 onClick={() => fetchAiQueueAdvice(activeQueue)}
                 disabled={loadingAiAdvice}
                 style={{
-                  display: 'inline-flex', alignItems: 'center', gap: '6px',
+                  display: 'inline-flex', alignItems: 'center', gap: '8px',
                   padding: '8px 14px', borderRadius: '8px',
                   border: '1px solid rgba(15, 23, 42, 0.14)', backgroundColor: '#ffffff',
                   fontSize: '13px', fontWeight: 500, color: '#334155',
                   cursor: loadingAiAdvice ? 'wait' : 'pointer'
                 }}
               >
-                <RefreshCw size={14} strokeWidth={1.6} className={loadingAiAdvice ? 'animate-spin' : ''} />
-                <span>{loadingAiAdvice ? 'Evaluating...' : 'Refresh'}</span>
+                {loadingAiAdvice ? (
+                  <LatticeLoader
+                    label="Evaluating queue"
+                    pattern="orbit"
+                    color="#0f766e"
+                    cellSize={5}
+                    gap={2}
+                    fontSize={13}
+                    showTimer={false}
+                  />
+                ) : (
+                  <>
+                    <RefreshCw size={14} strokeWidth={1.6} />
+                    <span>Refresh</span>
+                  </>
+                )}
               </button>
 
               <button
@@ -3134,14 +3149,17 @@ const PreVisitHistorySection: React.FC<{
         border: '1px solid rgba(15, 23, 42, 0.09)',
         borderRadius: 14,
         padding: 16,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 8,
-        fontSize: 13,
         color: '#52736d',
       }}>
-        <Loader2 size={15} className="animate-spin" color="#0f766e" />
-        <span>Generating plain-language patient history brief…</span>
+        <LatticeLoader
+          label="Drafting patient history brief"
+          pattern="orbit"
+          color="#0f766e"
+          cellSize={6}
+          gap={2}
+          fontSize={13}
+          showTimer
+        />
       </div>
     );
   }

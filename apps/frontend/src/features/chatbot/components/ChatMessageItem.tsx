@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { ChatMessage } from '../types/chatbot';
 import { CitationsList } from './CitationsList';
 import { FeedbackModal } from './FeedbackModal';
+import LatticeLoader from '../../../components/ui/LatticeLoader';
 
 interface ChatMessageItemProps {
   message: ChatMessage;
@@ -200,9 +201,15 @@ export const ChatMessageItem: React.FC<ChatMessageItemProps> = ({
               {message.content ? (
                 renderFormattedContent(message.content)
               ) : isStreaming ? (
-                <span style={{ fontSize: 12.5, color: 'var(--ink-body)' }}>
-                  Preparing response
-                </span>
+                <LatticeLoader
+                  label="Preparing response"
+                  pattern="orbit"
+                  color="#0f766e"
+                  cellSize={5}
+                  gap={2}
+                  fontSize={12.5}
+                  showTimer={false}
+                />
               ) : null}
 
               {isStreaming && message.content && (

@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import type { ChatMessage } from '../types/chatbot';
 import { ChatMessageItem } from './ChatMessageItem';
 import { QuickReplies } from './QuickReplies';
+import LatticeLoader from '../../../components/ui/LatticeLoader';
 
 interface ChatWindowProps {
   messages: ChatMessage[];
@@ -259,12 +260,15 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
 
           {isLoading && !isStreaming && (
             <div className="pc-loading-pill">
-              <span className="pc-loading-dots" aria-hidden="true">
-                <span className="pc-loading-dot" />
-                <span className="pc-loading-dot" />
-                <span className="pc-loading-dot" />
-              </span>
-              <span>Consulting PulseCare clinical records...</span>
+              <LatticeLoader
+                label="Consulting PulseCare records"
+                pattern="orbit"
+                color="#0f766e"
+                cellSize={5}
+                gap={2}
+                fontSize={13}
+                showTimer={false}
+              />
             </div>
           )}
 
