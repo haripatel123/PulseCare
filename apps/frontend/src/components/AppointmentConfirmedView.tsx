@@ -33,6 +33,7 @@ import { paymentsApi, type NotificationAuditLog } from '../services/api';
 import { PageTransition } from '../motion/PageTransition';
 import { PipelineAuditModal } from './PipelineAuditModal';
 import { CancelRefundModal } from './CancelRefundModal';
+import { SHOW_SANDBOX_UI } from '../utils/sandboxUi';
 
 interface PaymentInfo {
   orderId: string;
@@ -76,7 +77,7 @@ const ConfettiBurst: React.FC = () => {
     let width = (canvas.width = window.innerWidth);
     let height = (canvas.height = window.innerHeight);
 
-    const colors = ['#0f766e', '#2dd4bf', '#ff6b5b', '#f59e0b', '#38bdf8', '#10b981', '#6366f1'];
+    const colors = ['#0f766e', '#2dd4bf', '#ff6b5b', '#ffd6cf', '#d9ece7'];
     const particles = Array.from({ length: 60 }).map(() => ({
       x: width * 0.5 + (Math.random() - 0.5) * 200,
       y: height * 0.2 + (Math.random() - 0.5) * 100,
@@ -258,10 +259,10 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
             </div>
             <div>
               <h3 style={{ margin: 0, fontSize: '16px', fontWeight: 700, color: '#0b3f3a' }}>
-                Camera & Audio Pre-Flight Check
+                Camera and mic check
               </h3>
               <p style={{ margin: 0, fontSize: '12px', color: '#52736d' }}>
-                Verify your hardware before your teleconsultation
+                Make sure video and audio work before you join.
               </p>
             </div>
           </div>
@@ -293,7 +294,7 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
                 lineHeight: 1.5,
               }}
             >
-              <strong>Hardware Access Notice:</strong> {errorMsg}
+              {errorMsg}
             </div>
           ) : (
             <>
@@ -338,7 +339,7 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
                       gap: '6px',
                       padding: '4px 10px',
                       borderRadius: '9999px',
-                      backgroundColor: 'rgba(0, 0, 0, 0.65)',
+                      backgroundColor: 'rgba(0, 0, 0, 0.55)',
                       color: '#ffffff',
                       fontSize: '11px',
                       fontWeight: 600,
@@ -347,14 +348,13 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
                   >
                     <span
                       style={{
-                        width: '8px',
-                        height: '8px',
+                        width: '7px',
+                        height: '7px',
                         borderRadius: '50%',
-                        backgroundColor: '#10b981',
-                        boxShadow: '0 0 8px #10b981',
+                        backgroundColor: '#2dd4bf',
                       }}
                     />
-                    Live HD Feed
+                    Live
                   </span>
                 </div>
               </div>
@@ -374,10 +374,10 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
                 >
                   <Camera size={18} color={cameraActive ? '#16a34a' : '#dc2626'} />
                   <div>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: cameraActive ? '#166534' : '#dc2626' }}>
-                      Camera Active
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: cameraActive ? '#166534' : '#dc2626' }}>
+                      Camera {cameraActive ? 'on' : 'off'}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#52736d' }}>HD 720p / 1080p Ready</div>
+                    <div style={{ fontSize: '11px', color: '#52736d' }}>Picture looks good</div>
                   </div>
                 </div>
 
@@ -394,10 +394,10 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
                 >
                   <Mic size={18} color={micActive ? '#16a34a' : '#dc2626'} />
                   <div>
-                    <div style={{ fontSize: '12px', fontWeight: 700, color: micActive ? '#166534' : '#dc2626' }}>
-                      Microphone Active
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: micActive ? '#166534' : '#dc2626' }}>
+                      Microphone {micActive ? 'on' : 'off'}
                     </div>
-                    <div style={{ fontSize: '11px', color: '#52736d' }}>Echo Cancellation On</div>
+                    <div style={{ fontSize: '11px', color: '#52736d' }}>Speak up to test levels</div>
                   </div>
                 </div>
               </div>
@@ -406,7 +406,7 @@ const DeviceTestModal: React.FC<DeviceTestModalProps> = ({ isOpen, onClose }) =>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
             <button onClick={onClose} className="btn btn-primary" style={{ width: '100%' }}>
-              <Check size={16} /> Everything Looks &amp; Sounds Great
+              <Check size={16} /> All good
             </button>
           </div>
         </div>
@@ -585,6 +585,17 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
     }
   };
 
+  const urgencyLabel = (urgency?: string) => {
+    switch (urgency) {
+      case 'EMERGENCY':
+        return 'Emergency';
+      case 'URGENT':
+        return 'Urgent';
+      default:
+        return 'Routine';
+    }
+  };
+
   return (
     <PageTransition>
       <ConfettiBurst />
@@ -614,145 +625,85 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
         {/* Top Celebratory Header & Status Badges */}
         {/* ========================================================================= */}
         <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-          {/* Glowing Animated Icon */}
           <div
             style={{
-              position: 'relative',
-              width: '80px',
-              height: '80px',
+              width: '72px',
+              height: '72px',
               margin: '0 auto 20px',
+              borderRadius: '50%',
+              backgroundColor: '#0f766e',
+              color: '#ffffff',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
+              boxShadow: '0 10px 28px rgba(15, 118, 110, 0.28)',
             }}
           >
-            <div
-              style={{
-                position: 'absolute',
-                inset: '-10px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(15, 118, 110, 0.12)',
-                animation: 'pulse 2.5s infinite ease-in-out',
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                inset: '-20px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(15, 118, 110, 0.05)',
-                animation: 'pulse 2.5s infinite 0.5s ease-in-out',
-              }}
-            />
-            <div
-              style={{
-                width: '76px',
-                height: '76px',
-                borderRadius: '50%',
-                backgroundColor: '#0f766e',
-                color: '#ffffff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 10px 28px rgba(15, 118, 110, 0.32)',
-                position: 'relative',
-                zIndex: 2,
-              }}
-            >
-              <CheckCheck size={42} strokeWidth={2.4} />
-            </div>
-          </div>
-
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '5px 16px',
-              borderRadius: '9999px',
-              backgroundColor: 'rgba(15, 118, 110, 0.12)',
-              color: '#0f766e',
-              fontSize: '12px',
-              fontWeight: 600,
-              marginBottom: '12px',
-            }}
-          >
-            <ShieldCheck size={14} /> Booking confirmed
+            <CheckCheck size={36} strokeWidth={2.4} />
           </div>
 
           <h1
             className="font-serif text-heading-lg"
-            style={{ color: '#0b3f3a', fontSize: '36px', marginBottom: '10px' }}
+            style={{ color: '#0b3f3a', fontSize: '34px', marginBottom: '10px' }}
           >
-            You're All Set, {currentUser?.fullName?.split(' ')[0] || 'Patient'}!
+            You're booked in, {currentUser?.fullName?.split(' ')[0] || 'friend'}.
           </h1>
           <p
             className="text-body"
-            style={{ color: '#52736d', maxWidth: '640px', margin: '0 auto 20px', fontSize: '16px', lineHeight: 1.6 }}
+            style={{ color: '#52736d', maxWidth: '560px', margin: '0 auto 20px', fontSize: '15px', lineHeight: 1.6 }}
           >
-            Your consultation with <strong>{docName}</strong> is fully secured. Your clinical intake, payment
-            verification, and diagnostic triage records are synchronized with the hospital system.
+            {docName} will see you on <strong>{dateDetails.dateStr}</strong> at{' '}
+            <strong>{dateDetails.timeStr}</strong>. We've sent the details to your email and phone.
           </p>
 
-          {/* Quick Badges Row */}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '10px',
-              flexWrap: 'wrap',
-            }}
-          >
-            <span
+          {SHOW_SANDBOX_UI && (
+            <div
               style={{
-                display: 'inline-flex',
+                display: 'flex',
                 alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
-                borderRadius: '9999px',
-                backgroundColor: '#f0fdf4',
-                color: '#166534',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: '1px solid rgba(15, 23, 42, 0.09)',
+                justifyContent: 'center',
+                gap: '8px',
+                flexWrap: 'wrap',
               }}
             >
-              <ShieldCheck size={15} color="#16a34a" /> {isFree ? '100% Free Consultation Verified' : `Razorpay Verified (₹${amountRupees} Paid)`}
-            </span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
-                borderRadius: '9999px',
-                backgroundColor: '#eff6ff',
-                color: '#1e40af',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: '1px solid #bfdbfe',
-              }}
-            >
-              <Zap size={15} color="#2563eb" /> Kafka Event Streamed
-            </span>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 14px',
-                borderRadius: '9999px',
-                backgroundColor: '#faf5ff',
-                color: '#7e22ce',
-                fontSize: '12px',
-                fontWeight: 600,
-                border: '1px solid #e9d5ff',
-              }}
-            >
-              <Lock size={14} color="#9333ea" /> HIPAA 256-Bit Encrypted
-            </span>
-          </div>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '5px 12px',
+                  borderRadius: '9999px',
+                  backgroundColor: '#f0fdf4',
+                  color: '#166534',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  border: '1px solid rgba(15, 23, 42, 0.09)',
+                }}
+                title="Sandbox UI"
+              >
+                <ShieldCheck size={13} color="#16a34a" />
+                {isFree ? 'No charge (sandbox)' : `Razorpay test ₹${amountRupees}`}
+              </span>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '5px 12px',
+                  borderRadius: '9999px',
+                  backgroundColor: '#eff6ff',
+                  color: '#1e40af',
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  border: '1px solid #bfdbfe',
+                }}
+                title="Sandbox UI"
+              >
+                <Zap size={13} color="#2563eb" />
+                Kafka event streamed
+              </span>
+            </div>
+          )}
         </div>
 
         {/* ========================================================================= */}
@@ -854,7 +805,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     </span>
                   </div>
                   <div style={{ fontSize: '13px', fontWeight: 600, color: '#0f766e', marginTop: '2px' }}>
-                    {specialty} Specialist
+                    {specialty}
                   </div>
                   <div
                     style={{
@@ -906,7 +857,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     <Calendar size={18} />
                   </div>
                   <div>
-                    <div style={{ fontSize: '11px', textTransform: 'uppercase', fontWeight: 700, color: '#52736d' }}>
+                    <div style={{ fontSize: '12px', fontWeight: 600, color: '#52736d' }}>
                       {dateDetails.dayName}
                     </div>
                     <div style={{ fontSize: '15px', fontWeight: 700, color: '#0b3f3a' }}>{dateDetails.dateStr}</div>
@@ -922,24 +873,34 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       }}
                     >
                       <Clock size={12} />
-                      <span>{dateDetails.timeStr} IST · 30 min duration</span>
+                      <span>{dateDetails.timeStr}, 30 min</span>
                     </div>
                   </div>
                 </div>
 
                 <span
                   style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
                     padding: '4px 12px',
                     borderRadius: '9999px',
-                    fontSize: '11px',
-                    fontWeight: 700,
-                    letterSpacing: '0.03em',
+                    fontSize: '12px',
+                    fontWeight: 600,
                     color: urgencyColor(confirmed.urgency),
                     backgroundColor: urgencyBg(confirmed.urgency),
                     border: `1px solid ${urgencyColor(confirmed.urgency)}33`,
                   }}
                 >
-                  {confirmed.urgency || 'ROUTINE'}
+                  <span
+                    style={{
+                      width: '7px',
+                      height: '7px',
+                      borderRadius: '50%',
+                      backgroundColor: urgencyColor(confirmed.urgency),
+                    }}
+                  />
+                  {urgencyLabel(confirmed.urgency)}
                 </span>
               </div>
 
@@ -1023,10 +984,10 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     </div>
                     <div>
                       <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#0b3f3a' }}>
-                        Encrypted Video Telehealth Room
+                        Video consultation
                       </h4>
                       <p style={{ margin: 0, fontSize: '12px', color: '#52736d' }}>
-                        Peer-to-peer WebRTC consultation with end-to-end security
+                        End-to-end encrypted, directly between you and the doctor.
                       </p>
                     </div>
                   </div>
@@ -1103,7 +1064,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       boxShadow: '0 4px 12px rgba(15, 118, 110, 0.25)',
                     }}
                   >
-                    <Video size={17} /> Open Video Consultation Room
+                    <Video size={17} /> Open video room
                   </button>
 
                   <button
@@ -1119,7 +1080,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       color: '#0b3f3a',
                     }}
                   >
-                    <Camera size={15} /> Test Camera &amp; Microphone Pre-Flight
+                    <Camera size={15} /> Test camera and mic
                   </button>
                 </>
               ) : (
@@ -1141,10 +1102,10 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     </div>
                     <div>
                       <h4 style={{ margin: 0, fontSize: '15px', fontWeight: 700, color: '#0b3f3a' }}>
-                        In-Person Clinic Visit
+                        In-person visit
                       </h4>
                       <p style={{ margin: 0, fontSize: '12px', color: '#52736d' }}>
-                        Facility: <strong>{hospital}</strong>
+                        At <strong>{hospital}</strong>
                       </p>
                     </div>
                   </div>
@@ -1161,7 +1122,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       textDecoration: 'none',
                     }}
                   >
-                    <ExternalLink size={15} /> Get Directions in Google Maps
+                    <ExternalLink size={15} /> Open directions
                   </a>
                 </>
               )}
@@ -1188,32 +1149,29 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                   gap: '8px',
                 }}
               >
-                <Stethoscope size={16} color="#0f766e" /> Pre-Consultation Preparation Guide
+                <Stethoscope size={16} color="#0f766e" /> Before your visit
               </h4>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '12px', color: '#52736d' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px', color: '#52736d', lineHeight: 1.55 }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckCircle2 size={15} color="#0f766e" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <CheckCircle2 size={15} color="#0f766e" style={{ flexShrink: 0, marginTop: '3px' }} />
                   <div>
-                    <strong style={{ color: '#0b3f3a' }}>Intake Triage Synced:</strong> Your symptoms and pain rating (
-                    {assessment?.painLevel || 4}/10) are directly attached to {docName}'s clinical chart.
+                    {docName} has your symptoms and a pain rating of {assessment?.painLevel || 4}/10 already on their chart.
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckCircle2 size={15} color="#0f766e" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <CheckCircle2 size={15} color="#0f766e" style={{ flexShrink: 0, marginTop: '3px' }} />
                   <div>
-                    <strong style={{ color: '#0b3f3a' }}>Diagnostic Files:</strong>{' '}
                     {uploadedAttachments.length > 0
-                      ? `${uploadedAttachments.length} document(s) uploaded and available for consultation.`
-                      : 'No previous reports uploaded. You may upload them anytime before your slot.'}
+                      ? `You've shared ${uploadedAttachments.length} report${uploadedAttachments.length === 1 ? '' : 's'} with the doctor.`
+                      : 'You can upload reports anytime before the slot.'}
                   </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '10px' }}>
-                  <CheckCircle2 size={15} color="#0f766e" style={{ flexShrink: 0, marginTop: '2px' }} />
+                  <CheckCircle2 size={15} color="#0f766e" style={{ flexShrink: 0, marginTop: '3px' }} />
                   <div>
-                    <strong style={{ color: '#0b3f3a' }}>Early Check-In:</strong> Please connect 5 minutes early. The
-                    waiting room unlocks 15 minutes before the scheduled time.
+                    The waiting room opens 15 minutes before your slot. Join 5 minutes early so we can test your audio.
                   </div>
                 </div>
               </div>
@@ -1247,22 +1205,14 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                 }}
               >
                 <div>
-                  <div
-                    style={{
-                      fontSize: '11px',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.05em',
-                      color: '#a7f3d0',
-                      fontWeight: 700,
-                    }}
-                  >
-                    PulseCare Health System
+                  <div style={{ fontSize: '12px', color: '#a7f3d0', fontWeight: 600 }}>
+                    PulseCare
                   </div>
-                  <div style={{ fontSize: '16px', fontWeight: 700 }}>Official Medical Receipt</div>
+                  <div style={{ fontSize: '16px', fontWeight: 700 }}>Receipt</div>
                 </div>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ fontSize: '11px', color: '#a7f3d0' }}>Receipt No</div>
-                  <div style={{ fontSize: '13px', fontFamily: 'monospace', fontWeight: 700 }}>{invoiceId}</div>
+                  <div style={{ fontSize: '11px', color: '#a7f3d0' }}>Receipt no.</div>
+                  <div style={{ fontSize: '13px', fontFamily: 'ui-monospace, monospace', fontWeight: 600 }}>{invoiceId}</div>
                 </div>
               </div>
 
@@ -1281,63 +1231,28 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                   }}
                 >
                   <div>
-                    <strong>Patient:</strong> {currentUser?.fullName || 'PulseCare Patient'}
+                    For {currentUser?.fullName || 'you'}
                   </div>
                   <div>
-                    <strong>Date:</strong> {new Date().toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                    Issued {new Date().toLocaleDateString(undefined, { dateStyle: 'medium' })}
                   </div>
                 </div>
 
-                {/* Line Items */}
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', fontSize: '13px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#0b3f3a' }}>
-                    <span>Specialist Consultation ({specialty})</span>
+                    <span>{specialty} consultation</span>
                     <span style={{ fontWeight: 600 }}>₹{amountRupees}</span>
                   </div>
 
                   {appliedCoupon && (
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        color: '#166534',
-                        backgroundColor: '#f0fdf4',
-                        padding: '7px 12px',
-                        borderRadius: '8px',
-                        border: '1px solid rgba(15, 23, 42, 0.09)',
-                        fontSize: '12px',
-                      }}
-                    >
-                      <span style={{ fontWeight: 600 }}>
-                        🏷️ Discount Coupon ({appliedCoupon.code} • {appliedCoupon.discountLabel})
-                      </span>
-                      <span style={{ fontWeight: 700 }}>-₹{appliedCoupon.discountRupees.toFixed(2)}</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', color: '#166534' }}>
+                      <span>Coupon {appliedCoupon.code}</span>
+                      <span style={{ fontWeight: 600 }}>-₹{appliedCoupon.discountRupees.toFixed(2)}</span>
                     </div>
                   )}
 
                   <div style={{ display: 'flex', justifyContent: 'space-between', color: '#52736d' }}>
-                    <span>Triage Intake &amp; Advisory Routing</span>
-                    <span style={{ color: '#0f766e', fontWeight: 600 }}>Included</span>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#52736d' }}>
-                    <span>Telehealth Video &amp; Encrypted Platform</span>
-                    <span>
-                      <span style={{ textDecoration: 'line-through', marginRight: '6px', color: '#8aa39d' }}>
-                        ₹150.00
-                      </span>
-                      <strong style={{ color: '#0f766e' }}>FREE</strong>
-                    </span>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#52736d' }}>
-                    <span>OpenPDF Archival &amp; Tax Receipt</span>
-                    <span style={{ color: '#0f766e', fontWeight: 600 }}>Included</span>
-                  </div>
-
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#52736d' }}>
-                    <span>GST (Healthcare Exemption Under Sec 66D)</span>
+                    <span>GST</span>
                     <span>₹0.00</span>
                   </div>
 
@@ -1345,19 +1260,19 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     style={{
                       marginTop: '8px',
                       paddingTop: '12px',
-                      borderTop: '2px solid rgba(15, 23, 42, 0.09)',
+                      borderTop: '1px solid rgba(15, 23, 42, 0.09)',
                       display: 'flex',
                       justifyContent: 'space-between',
                       alignItems: 'center',
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: '14px', fontWeight: 700, color: '#0b3f3a' }}>Total Amount Paid</div>
-                      <div style={{ fontSize: '11px', color: '#16a34a', fontWeight: 600 }}>
-                        {isFree ? '✓ 100% Free Consultation' : '✓ Paid via Razorpay Gateway'}
+                      <div style={{ fontSize: '14px', fontWeight: 700, color: '#0b3f3a' }}>Total paid</div>
+                      <div style={{ fontSize: '12px', color: '#52736d' }}>
+                        {isFree ? 'No charge for this consultation.' : 'Paid via Razorpay.'}
                       </div>
                     </div>
-                    <div style={{ fontSize: '22px', fontWeight: 800, color: '#0f766e' }}>₹{amountRupees}</div>
+                    <div style={{ fontSize: '22px', fontWeight: 700, color: '#0f766e' }}>₹{amountRupees}</div>
                   </div>
                 </div>
 
@@ -1378,7 +1293,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span>Payment Reference:</span>
+                      <span>Payment ID</span>
                       <button
                         type="button"
                         onClick={() => copyToClipboard(paymentInfo.paymentId, 'payment')}
@@ -1390,8 +1305,8 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                           alignItems: 'center',
                           gap: '4px',
                           color: '#0f766e',
-                          fontFamily: 'monospace',
-                          fontWeight: 700,
+                          fontFamily: 'ui-monospace, monospace',
+                          fontWeight: 600,
                         }}
                       >
                         <code>{paymentInfo.paymentId}</code>
@@ -1399,27 +1314,29 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       </button>
                     </div>
 
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                      <span>Razorpay Order ID:</span>
-                      <button
-                        type="button"
-                        onClick={() => copyToClipboard(paymentInfo.orderId, 'order')}
-                        style={{
-                          background: 'none',
-                          border: 'none',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '4px',
-                          color: '#0f766e',
-                          fontFamily: 'monospace',
-                          fontWeight: 700,
-                        }}
-                      >
-                        <code>{paymentInfo.orderId}</code>
-                        {copiedKey === 'order' ? <Check size={11} color="#16a34a" /> : <Copy size={11} />}
-                      </button>
-                    </div>
+                    {SHOW_SANDBOX_UI && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span>Order ID</span>
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(paymentInfo.orderId, 'order')}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            cursor: 'pointer',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            color: '#0f766e',
+                            fontFamily: 'ui-monospace, monospace',
+                            fontWeight: 600,
+                          }}
+                        >
+                          <code>{paymentInfo.orderId}</code>
+                          {copiedKey === 'order' ? <Check size={11} color="#16a34a" /> : <Copy size={11} />}
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1448,7 +1365,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       }}
                     >
                       <Download size={16} />
-                      Download Official Invoice (PDF)
+                      Download receipt
                     </a>
                   )}
 
@@ -1487,7 +1404,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                       backgroundColor: refundResult ? '#f0fdf4' : '#fff5f5',
                     }}
                   >
-                    <RotateCcw size={15} /> {refundResult ? 'View Refund Receipt' : 'Cancel & Test Refund'}
+                    <RotateCcw size={15} /> {refundResult ? 'Refund receipt' : SHOW_SANDBOX_UI ? 'Cancel and test refund' : 'Cancel appointment'}
                   </button>
                 </div>
               </div>
@@ -1521,10 +1438,10 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                 </div>
                 <div>
                   <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 700, color: '#0b3f3a' }}>
-                    Multi-Channel Real-Time Delivery Tracker
+                    We've sent you the details
                   </h4>
-                  <p style={{ margin: 0, fontSize: '11px', color: '#52736d' }}>
-                    Automated event pipeline &amp; notification dispatch
+                  <p style={{ margin: 0, fontSize: '12px', color: '#52736d' }}>
+                    Your receipt and booking pass are on the way.
                   </p>
                 </div>
               </div>
@@ -1544,7 +1461,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                 return (
                   <>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                      {/* Email Item */}
+                      {/* Email */}
                       <div
                         style={{
                           display: 'flex',
@@ -1552,36 +1469,34 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                           justifyContent: 'space-between',
                           padding: '10px 14px',
                           borderRadius: '12px',
-                          backgroundColor: '#f0fdf4',
+                          backgroundColor: '#f6faf8',
                           border: '1px solid rgba(15, 23, 42, 0.09)',
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <Mail size={16} color="#16a34a" />
+                          <Mail size={16} color={emailLog?.status === 'FAILED' ? '#dc2626' : '#0f766e'} />
                           <div>
-                            <div style={{ fontSize: '12px', fontWeight: 700, color: '#166534' }}>
-                              Email Tax Receipt {emailLog && `· ${formatTime(emailLog.createdAt)}`}
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>
+                              Email receipt
                             </div>
-                            <div style={{ fontSize: '11px', color: '#52736d' }}>
-                              {emailLog?.recipient || currentUser?.email || 'abhibrata.sarkar2020@gmail.com'}
+                            <div style={{ fontSize: '12px', color: '#52736d' }}>
+                              Sent to {emailLog?.recipient || currentUser?.email || 'your email'}
+                              {emailLog && ` at ${formatTime(emailLog.createdAt)}`}
                             </div>
                           </div>
                         </div>
                         <span
                           style={{
-                            fontSize: '11px',
-                            fontWeight: 700,
+                            fontSize: '12px',
+                            fontWeight: 600,
                             color: emailLog?.status === 'FAILED' ? '#991b1b' : '#166534',
-                            backgroundColor: emailLog?.status === 'FAILED' ? '#fee2e2' : '#dcfce7',
-                            padding: '3px 8px',
-                            borderRadius: '6px',
                           }}
                         >
-                          {emailLog?.status === 'DISPATCHED' ? 'Dispatched ✓' : (emailLog?.status || 'Delivered ✓')}
+                          {emailLog?.status === 'FAILED' ? 'Retrying' : 'Delivered'}
                         </span>
                       </div>
 
-                      {/* WhatsApp Item */}
+                      {/* WhatsApp */}
                       <div
                         style={{
                           display: 'flex',
@@ -1589,36 +1504,34 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                           justifyContent: 'space-between',
                           padding: '10px 14px',
                           borderRadius: '12px',
-                          backgroundColor: '#f0fdf4',
+                          backgroundColor: '#f6faf8',
                           border: '1px solid rgba(15, 23, 42, 0.09)',
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <Phone size={16} color="#16a34a" />
+                          <Phone size={16} color={whatsAppLog?.status === 'FAILED' ? '#dc2626' : '#0f766e'} />
                           <div>
-                            <div style={{ fontSize: '12px', fontWeight: 700, color: '#166534' }}>
-                              WhatsApp Booking Pass {whatsAppLog && `· ${formatTime(whatsAppLog.createdAt)}`}
+                            <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>
+                              WhatsApp booking pass
                             </div>
-                            <div style={{ fontSize: '11px', color: '#52736d' }}>
-                              {whatsAppLog?.recipient || patientPhone}
+                            <div style={{ fontSize: '12px', color: '#52736d' }}>
+                              Sent to {whatsAppLog?.recipient || patientPhone}
+                              {whatsAppLog && ` at ${formatTime(whatsAppLog.createdAt)}`}
                             </div>
                           </div>
                         </div>
                         <span
                           style={{
-                            fontSize: '11px',
-                            fontWeight: 700,
+                            fontSize: '12px',
+                            fontWeight: 600,
                             color: whatsAppLog?.status === 'FAILED' ? '#991b1b' : '#166534',
-                            backgroundColor: whatsAppLog?.status === 'FAILED' ? '#fee2e2' : '#dcfce7',
-                            padding: '3px 8px',
-                            borderRadius: '6px',
                           }}
                         >
-                          {whatsAppLog?.status === 'DELIVERED' ? 'Delivered ✓' : (whatsAppLog?.status || 'Dispatched ✓')}
+                          {whatsAppLog?.status === 'FAILED' ? 'Retrying' : 'Delivered'}
                         </span>
                       </div>
 
-                      {/* SMS Item */}
+                      {/* SMS (optional) */}
                       {smsLog && (
                         <div
                           style={{
@@ -1627,74 +1540,72 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                             justifyContent: 'space-between',
                             padding: '10px 14px',
                             borderRadius: '12px',
-                            backgroundColor: '#f0f9ff',
-                            border: '1px solid #bae6fd',
+                            backgroundColor: '#f6faf8',
+                            border: '1px solid rgba(15, 23, 42, 0.09)',
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                            <Phone size={16} color="#0284c7" />
+                            <Phone size={16} color={smsLog.status === 'FAILED' ? '#dc2626' : '#0f766e'} />
                             <div>
-                              <div style={{ fontSize: '12px', fontWeight: 700, color: '#075985' }}>
-                                SMS Alert · {formatTime(smsLog.createdAt)}
+                              <div style={{ fontSize: '13px', fontWeight: 600, color: '#0b3f3a' }}>
+                                SMS alert
                               </div>
-                              <div style={{ fontSize: '11px', color: '#475569' }}>
-                                {smsLog.recipient || patientPhone}
+                              <div style={{ fontSize: '12px', color: '#52736d' }}>
+                                Sent to {smsLog.recipient || patientPhone} at {formatTime(smsLog.createdAt)}
                               </div>
                             </div>
                           </div>
                           <span
                             style={{
-                              fontSize: '11px',
-                              fontWeight: 700,
-                              color: smsLog.status === 'FAILED' ? '#991b1b' : '#075985',
-                              backgroundColor: smsLog.status === 'FAILED' ? '#fee2e2' : '#e0f2fe',
-                              padding: '3px 8px',
-                              borderRadius: '6px',
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              color: smsLog.status === 'FAILED' ? '#991b1b' : '#166534',
                             }}
                           >
-                            {smsLog.status === 'DELIVERED' ? 'Delivered ✓' : smsLog.status}
+                            {smsLog.status === 'FAILED' ? 'Retrying' : 'Delivered'}
                           </span>
                         </div>
                       )}
 
-                      {/* Kafka Streaming Item */}
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          padding: '10px 14px',
-                          borderRadius: '12px',
-                          backgroundColor: '#eff6ff',
-                          border: '1px solid #bfdbfe',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                          <Zap size={16} color="#2563eb" />
-                          <div>
-                            <div style={{ fontSize: '12px', fontWeight: 700, color: '#1e40af' }}>
-                              Apache Kafka Event Stream {kafkaLog && `· ${formatTime(kafkaLog.createdAt)}`}
-                            </div>
-                            <div style={{ fontSize: '11px', color: '#64748b' }}>
-                              {kafkaLog?.details || 'topic: payment-receipt-topic (3 partitions)'}
+                      {/* Kafka — sandbox-only infra row */}
+                      {SHOW_SANDBOX_UI && (
+                        <div
+                          style={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'space-between',
+                            padding: '10px 14px',
+                            borderRadius: '12px',
+                            backgroundColor: '#eff6ff',
+                            border: '1px solid #bfdbfe',
+                          }}
+                          title="Sandbox UI"
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <Zap size={16} color="#2563eb" />
+                            <div>
+                              <div style={{ fontSize: '13px', fontWeight: 600, color: '#1e40af' }}>
+                                Kafka event stream
+                              </div>
+                              <div style={{ fontSize: '12px', color: '#64748b' }}>
+                                {kafkaLog?.details || 'topic: payment-receipt-topic'}
+                                {kafkaLog && ` at ${formatTime(kafkaLog.createdAt)}`}
+                              </div>
                             </div>
                           </div>
+                          <span
+                            style={{
+                              fontSize: '12px',
+                              fontWeight: 600,
+                              color: '#1e40af',
+                            }}
+                          >
+                            {kafkaLog?.status === 'QUEUED' ? 'Queued' : 'Streamed'}
+                          </span>
                         </div>
-                        <span
-                          style={{
-                            fontSize: '11px',
-                            fontWeight: 700,
-                            color: '#1e40af',
-                            backgroundColor: '#dbeafe',
-                            padding: '3px 8px',
-                            borderRadius: '6px',
-                          }}
-                        >
-                          {kafkaLog?.status === 'QUEUED' ? 'Queued ✓' : 'Streamed <45ms'}
-                        </span>
-                      </div>
+                      )}
 
-                      {/* DLQ Warning if any */}
+                      {/* DLQ warning (always shown when something failed) */}
                       {dlqLog && (
                         <div
                           style={{
@@ -1710,55 +1621,54 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
                           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                             <AlertTriangle size={16} color="#dc2626" />
                             <div>
-                              <div style={{ fontSize: '12px', fontWeight: 700, color: '#991b1b' }}>
-                                Dead Letter Queue (DLQ)
+                              <div style={{ fontSize: '13px', fontWeight: 600, color: '#991b1b' }}>
+                                A notification needs attention
                               </div>
-                              <div style={{ fontSize: '11px', color: '#b91c1c' }}>
+                              <div style={{ fontSize: '12px', color: '#b91c1c' }}>
                                 {dlqLog.details}
                               </div>
                             </div>
                           </div>
                           <span
                             style={{
-                              fontSize: '11px',
-                              fontWeight: 700,
+                              fontSize: '12px',
+                              fontWeight: 600,
                               color: '#991b1b',
-                              backgroundColor: '#fee2e2',
-                              padding: '3px 8px',
-                              borderRadius: '6px',
                             }}
                           >
-                            DLQ Quarantined
+                            Held for review
                           </span>
                         </div>
                       )}
                     </div>
 
-                    {/* Inspect Audit Button */}
-                    <button
-                      type="button"
-                      onClick={() => setAuditModalOpen(true)}
-                      className="btn hover-lift"
-                      style={{
-                        marginTop: '14px',
-                        width: '100%',
-                        padding: '10px 14px',
-                        borderRadius: '12px',
-                        fontSize: '12px',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '8px',
-                        border: '1px dashed rgba(15, 23, 42, 0.24)',
-                        color: '#0b3f3a',
-                        backgroundColor: '#f8fafc',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <ShieldCheck size={16} color="#0f766e" />
-                      <span>Inspect Kafka Outbox &amp; Pipeline Audit ({auditLogs.length} events recorded)</span>
-                    </button>
+                    {SHOW_SANDBOX_UI && (
+                      <button
+                        type="button"
+                        onClick={() => setAuditModalOpen(true)}
+                        className="btn hover-lift"
+                        style={{
+                          marginTop: '14px',
+                          width: '100%',
+                          padding: '10px 14px',
+                          borderRadius: '12px',
+                          fontSize: '12px',
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: '8px',
+                          border: '1px dashed rgba(15, 23, 42, 0.24)',
+                          color: '#0b3f3a',
+                          backgroundColor: '#f8fafc',
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                        }}
+                        title="Sandbox UI"
+                      >
+                        <ShieldCheck size={16} color="#0f766e" />
+                        <span>Inspect pipeline audit ({auditLogs.length} events)</span>
+                      </button>
+                    )}
                   </>
                 );
               })()}
@@ -1794,7 +1704,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
               gap: '8px',
             }}
           >
-            <span>Back to Patient Dashboard</span>
+            <span>Back to dashboard</span>
             <ArrowRight size={16} />
           </button>
 
@@ -1811,7 +1721,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
               color: '#0b3f3a',
             }}
           >
-            <Calendar size={16} color="#0f766e" /> View All Appointments
+            <Calendar size={16} color="#0f766e" /> All appointments
           </button>
 
           <button
@@ -1828,7 +1738,7 @@ export const AppointmentConfirmedView: React.FC<AppointmentConfirmedViewProps> =
               gap: '6px',
             }}
           >
-            <RefreshCw size={14} /> Schedule Another Consultation
+            <RefreshCw size={14} /> Book another
           </button>
         </div>
       </div>
