@@ -89,32 +89,48 @@ export const PharmacyDashboard: React.FC = () => {
         Orders patients have sent to PulseCare pharmacy. Dispense the medicines, then mark them picked up when the patient collects.
       </p>
 
-      {/* Tabs */}
+      {/* Tabs — smooth color crossfade on active */}
       <div style={{ display: 'flex', gap: 8, marginBottom: 20, flexWrap: 'wrap' }}>
-        {TABS.map(t => (
-          <button
-            key={t.value}
-            onClick={() => setTab(t.value)}
-            className="hover-lift"
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              padding: '8px 16px', borderRadius: 9999,
-              border: tab === t.value ? '1px solid transparent' : '1px solid rgba(15, 23, 42, 0.09)',
-              background: tab === t.value ? '#0f766e' : '#fff',
-              color: tab === t.value ? '#fff' : '#5e7b76',
-              fontSize: 13, fontWeight: 600, cursor: 'pointer',
-            }}
-          >
-            {t.icon} {t.label}
-            {kpiCount(t.value) != null && (
-              <span style={{
-                marginLeft: 4, padding: '1px 7px', borderRadius: 9999,
-                background: tab === t.value ? 'rgba(255,255,255,0.2)' : '#f3faf8',
-                fontSize: 11, fontWeight: 700,
-              }}>{kpiCount(t.value)}</span>
-            )}
-          </button>
-        ))}
+        {TABS.map(t => {
+          const isActive = tab === t.value;
+          return (
+            <motion.button
+              key={t.value}
+              onClick={() => setTab(t.value)}
+              initial={false}
+              animate={{
+                backgroundColor: isActive ? '#0f766e' : '#ffffff',
+                color: isActive ? '#ffffff' : '#52736d',
+                borderColor: isActive ? 'rgba(15, 118, 110, 0)' : 'rgba(15, 23, 42, 0.09)',
+              }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -1 }}
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: 6,
+                padding: '8px 16px', borderRadius: 9999,
+                border: '1px solid rgba(15, 23, 42, 0.09)',
+                fontSize: 13, fontWeight: 500, cursor: 'pointer',
+              }}
+            >
+              {t.icon} {t.label}
+              {kpiCount(t.value) != null && (
+                <motion.span
+                  initial={false}
+                  animate={{
+                    backgroundColor: isActive ? 'rgba(255,255,255,0.2)' : '#f3faf8',
+                  }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  style={{
+                    marginLeft: 4, padding: '1px 7px', borderRadius: 9999,
+                    fontSize: 11, fontWeight: 600,
+                  }}
+                >
+                  {kpiCount(t.value)}
+                </motion.span>
+              )}
+            </motion.button>
+          );
+        })}
       </div>
 
       <AnimatePresence>

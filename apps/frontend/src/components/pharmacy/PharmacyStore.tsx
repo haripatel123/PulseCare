@@ -19,6 +19,7 @@ import { fadeInUp } from '../../motion/presets';
 import { pharmacyCommerceApi, authApi } from '../../services/api';
 import type { Medicine, MedicineCategory, Cart } from '../../types';
 import { getMedicineImage, MEDICINE_IMAGE_FALLBACK } from '../../utils/medicineImages';
+import SegmentedToggle from '../ui/SegmentedToggle';
 
 export const PharmacyStore: React.FC = () => {
   const navigate = useNavigate();
@@ -268,57 +269,16 @@ export const PharmacyStore: React.FC = () => {
             )}
           </div>
 
-          {/* Rx Filter Tabs */}
-          <div style={{ display: 'flex', background: '#e0f0ec', padding: 4, borderRadius: 12, gap: 4 }}>
-            <button
-              onClick={() => setRxFilter('ALL')}
-              style={{
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: rxFilter === 'ALL' ? '#fff' : 'transparent',
-                color: rxFilter === 'ALL' ? '#0f766e' : '#5e7b76',
-                boxShadow: rxFilter === 'ALL' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-              }}
-            >
-              All
-            </button>
-            <button
-              onClick={() => setRxFilter('OTC')}
-              style={{
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: rxFilter === 'OTC' ? '#fff' : 'transparent',
-                color: rxFilter === 'OTC' ? '#0f766e' : '#5e7b76',
-                boxShadow: rxFilter === 'OTC' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-              }}
-            >
-              OTC
-            </button>
-            <button
-              onClick={() => setRxFilter('RX')}
-              style={{
-                border: 'none',
-                padding: '8px 16px',
-                borderRadius: 8,
-                fontSize: 13,
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: rxFilter === 'RX' ? '#fff' : 'transparent',
-                color: rxFilter === 'RX' ? '#0f766e' : '#5e7b76',
-                boxShadow: rxFilter === 'RX' ? '0 2px 6px rgba(0,0,0,0.06)' : 'none',
-              }}
-            >
-              Prescription
-            </button>
-          </div>
+          <SegmentedToggle<'ALL' | 'OTC' | 'RX'>
+            layoutId="pharmacy-rx-filter-thumb"
+            value={rxFilter}
+            onChange={setRxFilter}
+            options={[
+              { value: 'ALL', label: 'All' },
+              { value: 'OTC', label: 'OTC' },
+              { value: 'RX', label: 'Prescription' },
+            ]}
+          />
         </div>
 
         {/* Category Pills */}

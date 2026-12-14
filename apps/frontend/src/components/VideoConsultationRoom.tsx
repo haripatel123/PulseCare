@@ -3160,7 +3160,7 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
             boxShadow: '0 4px 20px rgba(15, 23, 42, 0.05)',
           }}
         >
-          {/* Tabs */}
+          {/* Tabs — motion underline slides between active tab via layoutId */}
           <div
             style={{
               display: 'flex',
@@ -3168,83 +3168,109 @@ export const VideoConsultationRoom: React.FC<VideoConsultationRoomProps> = ({ cu
               backgroundColor: '#f5faf8',
             }}
           >
-            <button
-              onClick={() => setActiveTab('chat')}
-              style={{
-                flex: 1,
-                padding: '12px 10px',
-                border: 'none',
-                background: activeTab === 'chat' ? '#ffffff' : 'transparent',
-                fontWeight: activeTab === 'chat' ? 700 : 500,
-                color: activeTab === 'chat' ? '#0f766e' : '#52736d',
-                fontSize: '12px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '5px',
-                borderBottom: activeTab === 'chat' ? '2px solid #0f766e' : 'none',
-              }}
-            >
-              <MessageSquare size={14} /> Chat ({messages.length})
-            </button>
-            <button
-              onClick={() => setActiveTab('transcript')}
-              style={{
-                flex: 1.2,
-                padding: '12px 10px',
-                border: 'none',
-                background: activeTab === 'transcript' ? '#ffffff' : 'transparent',
-                fontWeight: activeTab === 'transcript' ? 700 : 500,
-                color: activeTab === 'transcript' ? '#0f766e' : '#52736d',
-                fontSize: '12px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '5px',
-                borderBottom: activeTab === 'transcript' ? '2px solid #0f766e' : 'none',
-              }}
-            >
-              <Radio size={14} color={isTranscribing ? '#0f766e' : '#94a3b8'} className={isTranscribing ? 'animate-pulse' : ''} />
-              <span>AI Transcript</span>
-              {transcriptEntries.length > 0 && (
-                <span
-                  style={{
-                    backgroundColor: '#0f766e',
-                    color: '#ffffff',
-                    fontSize: '10px',
-                    borderRadius: '9999px',
-                    padding: '1px 6px',
-                    fontWeight: 700,
-                  }}
-                >
-                  {transcriptEntries.length}
-                </span>
-              )}
-            </button>
-            {isDoctor && (
-              <button
-                onClick={() => setActiveTab('notes')}
-                style={{
+            {(() => {
+              type RoomTab = 'chat' | 'transcript' | 'notes';
+              const tabs: Array<{
+                value: RoomTab;
+                flex: number;
+                content: React.ReactNode;
+                show: boolean;
+              }> = [
+                {
+                  value: 'chat',
                   flex: 1,
-                  padding: '12px 10px',
-                  border: 'none',
-                  background: activeTab === 'notes' ? '#ffffff' : 'transparent',
-                  fontWeight: activeTab === 'notes' ? 700 : 500,
-                  color: activeTab === 'notes' ? '#0f766e' : '#52736d',
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '5px',
-                  borderBottom: activeTab === 'notes' ? '2px solid #0f766e' : 'none',
-                }}
-              >
-                <FileText size={14} /> Clinical Notes
-              </button>
-            )}
+                  show: true,
+                  content: (
+                    <>
+                      <MessageSquare size={14} /> Chat ({messages.length})
+                    </>
+                  ),
+                },
+                {
+                  value: 'transcript',
+                  flex: 1.2,
+                  show: true,
+                  content: (
+                    <>
+                      <Radio size={14} color={isTranscribing ? '#0f766e' : '#94a3b8'} className={isTranscribing ? 'animate-pulse' : ''} />
+                      <span>Transcript</span>
+                      {transcriptEntries.length > 0 && (
+                        <span
+                          style={{
+                            backgroundColor: '#0f766e',
+                            color: '#ffffff',
+                            fontSize: '10px',
+                            borderRadius: '9999px',
+                            padding: '1px 6px',
+                            fontWeight: 600,
+                          }}
+                        >
+                          {transcriptEntries.length}
+                        </span>
+                      )}
+                    </>
+                  ),
+                },
+                {
+                  value: 'notes',
+                  flex: 1,
+                  show: isDoctor,
+                  content: (
+                    <>
+                      <FileText size={14} /> Clinical notes
+                    </>
+                  ),
+                },
+              ];
+
+              return tabs
+                .filter(t => t.show)
+                .map(t => {
+                  const isActive = activeTab === t.value;
+                  return (
+                    <motion.button
+                      key={t.value}
+                      onClick={() => setActiveTab(t.value)}
+                      initial={false}
+                      animate={{
+                        backgroundColor: isActive ? '#ffffff' : 'rgba(255,255,255,0)',
+                        color: isActive ? '#0f766e' : '#52736d',
+                      }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      style={{
+                        position: 'relative',
+                        flex: t.flex,
+                        padding: '12px 10px',
+                        border: 'none',
+                        fontWeight: 500,
+                        fontSize: '12px',
+                        cursor: 'pointer',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: '5px',
+                      }}
+                    >
+                      {t.content}
+                      {isActive && (
+                        <motion.span
+                          layoutId="video-room-tab-underline"
+                          transition={{ type: 'spring', stiffness: 420, damping: 36, mass: 0.6 }}
+                          style={{
+                            position: 'absolute',
+                            left: 0,
+                            right: 0,
+                            bottom: -1,
+                            height: 2,
+                            background: '#0f766e',
+                          }}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </motion.button>
+                  );
+                });
+            })()}
           </div>
 
           {/* Tab 1: Live Conversation Feed */}
